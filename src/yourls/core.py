@@ -151,7 +151,8 @@ class YOURLSAPIMixin:
         links = []
 
         if "links" in jsondata:
-            for i in range(1, limit + 1):
+            # There can be fewer links than the limit.
+            for i in range(1, len(jsondata["links"]) + 1):
                 key = f"link_{i}"
                 links.append(_json_to_shortened_url(jsondata["links"][key]))
 

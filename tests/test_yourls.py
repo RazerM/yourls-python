@@ -361,6 +361,46 @@ def test_stats(yourls):
 
 
 @responses.activate
+def test_stats_fewer_links_than_limit(yourls):
+    params = {"action": "stats", "filter": "top", "limit": 2}
+
+    json_response = {
+        "message": "success",
+        "stats": {"total_links": "1", "total_clicks": "789"},
+        "links": {
+            "link_1": {
+                "shorturl": "http://example.com/abcde",
+                "title": "Google",
+                "url": "http://google.com",
+                "timestamp": "2014-09-08 20:30:17",
+                "ip": "203.0.113.0",
+                "clicks": "789",
+            },
+        },
+        "statusCode": 200,
+    }
+
+    query_url = make_url(yourls, params=params)
+    responses.add(GET, query_url, json=json_response, status=200)
+
+    links, stats = yourls.stats(filter="top", limit=2)
+
+    assert links == [
+        ShortenedURL(
+            shorturl="http://example.com/abcde",
+            url="http://google.com",
+            title="Google",
+            date=datetime.datetime(2014, 9, 8, 20, 30, 17),
+            ip="203.0.113.0",
+            clicks=789,
+            keyword=None,
+        ),
+    ]
+
+    assert stats == DBStats(total_links=1, total_clicks=789)
+
+
+@responses.activate
 def test_stats_zero(yourls):
     params = {"action": "stats", "filter": "top", "limit": 0}
 

@@ -1,0 +1,1 @@
+Fixed a :class:`KeyError` in :meth:`~yourls.core.YOURLSAPIMixin.stats` when the server has fewer links than the limit.
