@@ -1,10 +1,5 @@
-# coding: utf-8
-from __future__ import absolute_import, division, print_function
-
-import sys
 from datetime import datetime
 
-import six
 from represent import ReprHelperMixin
 from requests import HTTPError
 
@@ -14,7 +9,7 @@ from .exceptions import (
 from .log import logger
 
 
-class ShortenedURL(ReprHelperMixin, object):
+class ShortenedURL(ReprHelperMixin):
     """Represent shortened URL data as returned by the YOURLS API.
 
     .. attribute:: keyword
@@ -71,7 +66,7 @@ class ShortenedURL(ReprHelperMixin, object):
             return NotImplemented
 
 
-class DBStats(ReprHelperMixin, object):
+class DBStats(ReprHelperMixin):
     """Represent database statistics as returned by the YOURLS API.
 
     .. attribute:: total_clicks
@@ -128,9 +123,6 @@ def _validate_yourls_response(response, data):
     try:
         response.raise_for_status()
     except HTTPError as http_exc:
-        # Collect full HTTPError information so we can reraise later if required.
-        http_error_info = sys.exc_info()
-
         # We will reraise outside of try..except block to prevent exception
         # chaining showing wrong traceback when we try and parse JSON response.
         reraise = False
@@ -145,7 +137,7 @@ def _validate_yourls_response(response, data):
             _handle_api_error_with_json(http_exc, jsondata, response)
 
         if reraise:
-            six.reraise(*http_error_info)
+            raise
     else:
         # We have a valid HTTP response, but we need to check what the API says
         # about the request.

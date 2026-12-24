@@ -1,17 +1,10 @@
-# coding: utf-8
-from __future__ import absolute_import, division, print_function
-
 import datetime
 import sys
+from unittest.mock import patch
 
 import pytest
 from yourls import DBStats, ShortenedURL, YOURLSAPIError, YOURLSURLExistsError
 from yourls.__main__ import cli, format_dbstats, format_shorturl, main
-
-try:
-    from unittest.mock import patch
-except ImportError:
-    from mock import patch
 
 
 @pytest.fixture(scope='module')

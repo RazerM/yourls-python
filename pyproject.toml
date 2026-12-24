@@ -1,0 +1,87 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "yourls"
+version = "1.2.3"
+description = "Python client for YOURLS."
+readme = "README.rst"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [
+    { name = "Frazer McLean", email = "frazer@frazermclean.co.uk" },
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "click>=8.1.0",
+    "logbook>=1.10.1",
+    "represent>=2.0",
+    "requests>=2.30.0",
+]
+
+[project.scripts]
+yourls = "yourls.__main__:cli"
+
+[project.urls]
+Documentation = "https://yourls-python.readthedocs.io"
+"Source Code" = "https://github.com/RazerM/yourls-python"
+Issues = "https://github.com/RazerM/yourls-python/issues"
+Changelog = "https://yourls-python.readthedocs.io/en/latest/changelog.html"
+
+[dependency-groups]
+dev = [
+    { include-group = "check-sdist" },
+    { include-group = "coverage" },
+    { include-group = "nox" },
+    { include-group = "test" },
+]
+check-sdist = [
+    "check-sdist>=1.5.0",
+]
+docs = [
+    "furo>=2025.12.19",
+    "myst-parser>=5.0.0",
+    "sphinx>=9.1.0",
+]
+coverage = [
+    "coverage[toml]>=7.14.1",
+]
+nox = [
+    "nox>=2026.4.10",
+]
+test = [
+    "pytest>=9.0.3",
+    "responses>=0.26.0",
+]
+
+[tool.uv.dependency-groups]
+docs = { requires-python = ">=3.13" }
+
+[tool.coverage.run]
+branch = true
+relative_files = true
+source = ["src/yourls", "tests/"]
+parallel = true
+
+[tool.coverage.paths]
+source = ["src/yourls", ".nox/**/site-packages/yourls"]
+
+[tool.coverage.report]
+precision = 1
+exclude_also = [
+    '^\s*return NotImplemented\b',
+    '^if __name__ == .__main__.:$',
+]
+
+[tool.pytest]
+addopts = ["-r", "s"]
+testpaths = ["tests"]

@@ -1,13 +1,10 @@
-# coding: utf-8
-from __future__ import absolute_import, division, print_function
-
 import requests
 
 from .data import (
     DBStats, _json_to_shortened_url, _validate_yourls_response)
 
 
-class YOURLSClientBase(object):
+class YOURLSClientBase:
     """Base class for YOURLS client that provides initialiser and api request method."""
     def __init__(self, apiurl, username=None, password=None, signature=None):
         self.apiurl = apiurl
@@ -33,7 +30,7 @@ class YOURLSClientBase(object):
         return jsondata
 
 
-class YOURLSAPIMixin(object):
+class YOURLSAPIMixin:
     """Mixin to provide default YOURLS API methods."""
     def shorten(self, url, keyword=None, title=None):
         """Shorten URL with optional keyword and title.
@@ -48,19 +45,12 @@ class YOURLSAPIMixin(object):
 
         Raises:
             ~yourls.exceptions.YOURLSKeywordExistsError: The passed keyword
-                already exists.
-
-                .. note::
-
-                    This exception has a ``keyword`` attribute.
+                already exists. This exception has a ``keyword`` attribute.
 
             ~yourls.exceptions.YOURLSURLExistsError: The URL has already been
-                shortened.
-
-                .. note::
-
-                    This exception has a ``url`` attribute, which is an instance
-                    of :py:class:`ShortenedURL` for the existing short URL.
+                shortened. This exception has a ``url`` attribute, which is an
+                instance of :py:class:`~yourls.data.ShortenedURL` for the
+                existing short URL.
 
             ~yourls.exceptions.YOURLSNoURLError: URL missing.
 
