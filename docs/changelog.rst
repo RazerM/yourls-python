@@ -2,25 +2,11 @@
 Change Log
 **********
 
-Unreleased_
------------
+.. towncrier-draft-entries::
 
-Added
-~~~~~
+   Unreleased
 
-- Support for Python 3.11 to 3.15.
-
-Changed
-~~~~~~~
-
-- Raised the minimum versions of click, Logbook, Represent and Requests.
-
-Removed
-~~~~~~~
-
-- Support for Python 3.10 and older, including Python 2.7.
-- ``yourls.__version__``, ``__author__``, ``__license__`` and ``__description__``. Use
-  ``importlib.metadata`` instead.
+.. towncrier release notes start
 
 1.2.3_
 ------
@@ -105,7 +91,6 @@ Changed
 
 First release.
 
-.. _Unreleased: https://github.com/RazerM/yourls-python/compare/1.2.3...HEAD
 .. _1.2.3: https://github.com/RazerM/yourls-python/compare/1.2.2...1.2.3
 .. _1.2.2: https://github.com/RazerM/yourls-python/compare/1.2.1...1.2.2
 .. _1.2.1: https://github.com/RazerM/yourls-python/compare/1.2.0...1.2.1
