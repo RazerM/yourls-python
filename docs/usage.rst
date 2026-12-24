@@ -164,4 +164,3 @@ If you want to support YOURLS plugins that add API methods
         """YOURLS client with API delete support."""
 
 .. _`API Delete`: https://github.com/claytondaley/yourls-api-delete
-

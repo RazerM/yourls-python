@@ -43,6 +43,7 @@ dev = [
     { include-group = "coverage" },
     { include-group = "nox" },
     { include-group = "test" },
+    "ruff==0.17.6",
 ]
 check-sdist = [
     "check-sdist>=1.5.0",
@@ -85,3 +86,6 @@ exclude_also = [
 [tool.pytest]
 addopts = ["-r", "s"]
 testpaths = ["tests"]
+
+[tool.ruff.lint]
+extend-select = ["RUF"]

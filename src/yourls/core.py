@@ -1,25 +1,26 @@
 import requests
 
-from .data import (
-    DBStats, _json_to_shortened_url, _validate_yourls_response)
+from .data import DBStats, _json_to_shortened_url, _validate_yourls_response
 
 
 class YOURLSClientBase:
     """Base class for YOURLS client that provides initialiser and api request method."""
+
     def __init__(self, apiurl, username=None, password=None, signature=None):
         self.apiurl = apiurl
         if username and password and signature is None:
-            self._data = dict(username=username, password=password)
+            self._data = {"username": username, "password": password}
         elif username is None and password is None and signature:
-            self._data = dict(signature=signature)
+            self._data = {"signature": signature}
         elif username is None and password is None and signature is None:
-            self._data = dict()
+            self._data = {}
         else:
             raise TypeError(
-                'If server requires authentication, either pass username and '
-                'password or signature. Otherwise, leave set to default (None)')
+                "If server requires authentication, either pass username and "
+                "password or signature. Otherwise, leave set to default (None)"
+            )
 
-        self._data['format'] = 'json'
+        self._data["format"] = "json"
 
     def _api_request(self, params):
         params = params.copy()
@@ -32,6 +33,7 @@ class YOURLSClientBase:
 
 class YOURLSAPIMixin:
     """Mixin to provide default YOURLS API methods."""
+
     def shorten(self, url, keyword=None, title=None):
         """Shorten URL with optional keyword and title.
 
@@ -63,10 +65,10 @@ class YOURLSAPIMixin:
 
             requests.exceptions.HTTPError: Generic HTTP error.
         """
-        data = dict(action='shorturl', url=url, keyword=keyword, title=title)
+        data = {"action": "shorturl", "url": url, "keyword": keyword, "title": title}
         jsondata = self._api_request(params=data)
 
-        url = _json_to_shortened_url(jsondata['url'], jsondata['shorturl'])
+        url = _json_to_shortened_url(jsondata["url"], jsondata["shorturl"])
 
         return url
 
@@ -84,10 +86,10 @@ class YOURLSAPIMixin:
                 YOURLS API.
             requests.exceptions.HTTPError: Generic HTTP error.
         """
-        data = dict(action='expand', shorturl=short)
+        data = {"action": "expand", "shorturl": short}
         jsondata = self._api_request(params=data)
 
-        return jsondata['longurl']
+        return jsondata["longurl"]
 
     def url_stats(self, short):
         """Get stats for short URL or keyword.
@@ -103,10 +105,10 @@ class YOURLSAPIMixin:
                 YOURLS API.
             requests.exceptions.HTTPError: Generic HTTP error.
         """
-        data = dict(action='url-stats', shorturl=short)
+        data = {"action": "url-stats", "shorturl": short}
         jsondata = self._api_request(params=data)
 
-        return _json_to_shortened_url(jsondata['link'])
+        return _json_to_shortened_url(jsondata["link"])
 
     def stats(self, filter, limit, start=None):
         """Get stats about links.
@@ -130,26 +132,28 @@ class YOURLSAPIMixin:
             requests.exceptions.HTTPError: Generic HTTP Error
         """
         # Normalise random to rand, even though it's accepted by API.
-        if filter == 'random':
-            filter = 'rand'
+        if filter == "random":
+            filter = "rand"
 
-        valid_filters = ('top', 'bottom', 'rand', 'last')
+        valid_filters = ("top", "bottom", "rand", "last")
         if filter not in valid_filters:
-            msg = 'filter must be one of {}'.format(', '.join(valid_filters))
+            msg = "filter must be one of {}".format(", ".join(valid_filters))
             raise ValueError(msg)
 
-        data = dict(action='stats', filter=filter, limit=limit, start=start)
+        data = {"action": "stats", "filter": filter, "limit": limit, "start": start}
         jsondata = self._api_request(params=data)
 
-        stats = DBStats(total_clicks=int(jsondata['stats']['total_clicks']),
-                        total_links=int(jsondata['stats']['total_links']))
+        stats = DBStats(
+            total_clicks=int(jsondata["stats"]["total_clicks"]),
+            total_links=int(jsondata["stats"]["total_links"]),
+        )
 
         links = []
 
-        if 'links' in jsondata:
+        if "links" in jsondata:
             for i in range(1, limit + 1):
-                key = 'link_{}'.format(i)
-                links.append(_json_to_shortened_url(jsondata['links'][key]))
+                key = f"link_{i}"
+                links.append(_json_to_shortened_url(jsondata["links"][key]))
 
         return links, stats
 
@@ -162,11 +166,13 @@ class YOURLSAPIMixin:
         Raises:
             requests.exceptions.HTTPError: Generic HTTP Error
         """
-        data = dict(action='db-stats')
+        data = {"action": "db-stats"}
         jsondata = self._api_request(params=data)
 
-        stats = DBStats(total_clicks=int(jsondata['db-stats']['total_clicks']),
-                        total_links=int(jsondata['db-stats']['total_links']))
+        stats = DBStats(
+            total_clicks=int(jsondata["db-stats"]["total_clicks"]),
+            total_links=int(jsondata["db-stats"]["total_links"]),
+        )
 
         return stats
 

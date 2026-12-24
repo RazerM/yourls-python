@@ -1,0 +1,94 @@
+---
+name: CI
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: ["master"]
+  pull_request:
+    branches: ["master"]
+  workflow_dispatch:
+
+env:
+  FORCE_COLOR: "1"
+  UV_PYTHON_DOWNLOADS: "false"
+  UV_NO_SYNC: "true"
+
+jobs:
+  lint:
+    name: "lint"
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0" # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951" # v10.4.2
+        with:
+          enable-cache: true
+      - uses: "j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2" # v3.1.2
+        env:
+          # Without a token, zizmor silently skips the checks that need GitHub.
+          GH_TOKEN: "${{ github.token }}"
+      - name: "Check source distribution contents"
+        run: |
+          uv sync --only-group check-sdist
+          uv run check-sdist
+
+  tests:
+    name: "Python ${{ matrix.python-version }}"
+    runs-on: "ubuntu-latest"
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+
+    steps:
+      - uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0" # v7.1.0
+        with:
+          python-version: "${{ matrix.python-version }}"
+          allow-prereleases: true
+      - uses: "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951" # v10.4.2
+        with:
+          enable-cache: true
+      - name: "Install dependencies"
+        run: |
+          python -VV
+          python -m site
+          uv --version
+          uv sync --only-group nox --only-group coverage --no-install-project
+      - name: "Run nox targets for ${{ matrix.python-version }}"
+        run: "uv run nox --python ${{ matrix.python-version }}"
+      - name: "Convert coverage"
+        run: |
+          uv run coverage combine
+          uv run coverage xml
+      - name: "Upload coverage to Codecov"
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          fail_ci_if_error: true
+          token: ${{ secrets.CODECOV_TOKEN }}
+
+  alls-green:
+    name: "all required checks passed"
+    runs-on: "ubuntu-latest"
+    if: always()
+
+    needs:
+      - lint
+      - tests
+
+    steps:
+      - name: Decide whether the needed jobs succeeded or failed
+        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+        with:
+          jobs: ${{ toJSON(needs) }}
