@@ -78,6 +78,36 @@ jobs:
           fail_ci_if_error: true
           token: ${{ secrets.CODECOV_TOKEN }}
 
+  test-server:
+    name: "YOURLS server"
+    runs-on: "ubuntu-latest"
+
+    steps:
+      - uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0" # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951" # v10.4.2
+        with:
+          enable-cache: true
+      - name: "Start YOURLS"
+        run: "docker compose up --wait"
+      - name: "Install dependencies"
+        run: "uv sync --only-group nox --only-group coverage --no-install-project"
+      - name: "Run tests"
+        run: "uv run nox --session test-server"
+      - name: "Convert coverage"
+        run: |
+          uv run coverage combine
+          uv run coverage xml
+      - name: "Upload coverage to Codecov"
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          fail_ci_if_error: true
+          token: ${{ secrets.CODECOV_TOKEN }}
+
   alls-green:
     name: "all required checks passed"
     runs-on: "ubuntu-latest"
@@ -86,6 +116,7 @@ jobs:
     needs:
       - lint
       - tests
+      - test-server
 
     steps:
       - name: Decide whether the needed jobs succeeded or failed

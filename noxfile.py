@@ -53,6 +53,29 @@ def test_latest(session: nox.Session) -> None:
     session.run("pytest", *session.posargs)
 
 
+@nox.session(name="test-server", default=False)
+def test_server(session: nox.Session) -> None:
+    """Test against a real YOURLS server. Run `docker compose up --wait` first."""
+    session.run_install(
+        "uv",
+        "sync",
+        "--no-default-groups",
+        "--group=coverage",
+        "--group=test",
+    )
+
+    session.run(
+        "coverage",
+        "run",
+        "-m",
+        "pytest",
+        "tests/test_server.py",
+        *session.posargs,
+        # This matches docker-compose.yml.
+        env={"YOURLS_URL": "http://127.0.0.1:8085"},
+    )
+
+
 @nox.session(python="3.13")
 def docs(session: nox.Session) -> None:
     session.run_install("uv", "sync", "--no-default-groups", "--group=docs")
