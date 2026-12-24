@@ -3,6 +3,9 @@ import sys
 from unittest.mock import patch
 
 import pytest
+import requests
+from urllib3 import HTTPConnectionPool
+from urllib3.exceptions import MaxRetryError
 
 from yourls import DBStats, ShortenedURL, YOURLSAPIError, YOURLSURLExistsError
 from yourls.__main__ import cli, format_dbstats, format_shorturl, main
@@ -406,3 +409,25 @@ def test_db_stats(set_defaults, capsys):
         expected = format_dbstats(db_stats) + "\n"
         assert expected == out
         assert mock_db_stats.call_count == 1
+
+
+def test_connection_error(set_defaults, capsys):
+    """If Requests can't connect, the first argument of its exception is a
+    urllib3 exception instead of a string.
+    """
+    argv = ["", "--apiurl", "http://example.com/yourls-api.php", "db-stats"]
+
+    error = requests.ConnectionError(
+        MaxRetryError(HTTPConnectionPool("example.com"), "/yourls-api.php")
+    )
+
+    patch_argv = patch.object(sys, "argv", argv)
+    patch_db_stats = patch(
+        "yourls.core.YOURLSAPIMixin.db_stats", autospec=True, side_effect=[error]
+    )
+
+    with patch_argv, patch_db_stats:
+        with pytest.raises(SystemExit):
+            main()
+        _, err = capsys.readouterr()
+        assert err == f"Error: {error}\n"

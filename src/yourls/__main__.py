@@ -46,9 +46,8 @@ def catch_exceptions():
     try:
         yield
     except (YOURLSAPIError, requests.RequestException) as exc:
-        error_msg = exc.args[0]
         # Prevent duplicate "Error: ", because Click adds it too.
-        error_msg = error_msg.replace("Error: ", "")
+        error_msg = str(exc).replace("Error: ", "")
         raise click.ClickException(error_msg)
 
 
