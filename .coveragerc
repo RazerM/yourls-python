@@ -1,12 +1,12 @@
 [run]
 branch=True
 source=
-    yourls
+    src/yourls
     tests
 
 [paths]
 source=
-    yourls
+    src/yourls
     .tox/*/lib/python*/site-packages/yourls
 
 [report]
