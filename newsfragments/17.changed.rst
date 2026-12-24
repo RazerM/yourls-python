@@ -1,0 +1,2 @@
+An API URL that redirects now raises :class:`~yourls.exceptions.YOURLSHTTPError` instead of following the redirect.
+If your server redirects ``http://`` to ``https://``, use the ``https://`` URL.

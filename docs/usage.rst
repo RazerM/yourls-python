@@ -112,9 +112,6 @@ exceptions individually if you just want to display the error to the user:
         If a request times out, a :class:`~requests.exceptions.Timeout` exception
         is raised.
 
-        If a request exceeds the configured number of maximum redirections, a
-        :class:`~requests.exceptions.TooManyRedirects` exception is raised.
-
         All exceptions that Requests explicitly raises inherit from
         :class:`requests.exceptions.RequestException`.
 

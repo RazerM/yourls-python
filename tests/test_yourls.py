@@ -3,7 +3,8 @@ import datetime
 import pytest
 import requests
 import responses
-from responses import GET
+from responses import POST
+from responses.matchers import urlencoded_params_matcher
 
 from yourls import (
     DBStats,
@@ -25,10 +26,10 @@ def yourls():
     )
 
 
-def make_url(yourls, params):
-    params = params.copy()
+def match_params(yourls, params):
+    params = {key: str(value) for key, value in params.items()}
     params.update(yourls._data)
-    return requests.Request("GET", yourls.apiurl, params=params).prepare().url
+    return [urlencoded_params_matcher(params, allow_blank=True)]
 
 
 def test_authentication_parameters():
@@ -73,8 +74,8 @@ def test_shorten_new(yourls):
         "statusCode": 200,
     }
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, json=json_response, status=200, match=match)
 
     actual_short_url = yourls.shorten(url)
     expected_short_url = ShortenedURL(
@@ -115,8 +116,8 @@ def test_shorten_url_exists(yourls, status):
         "shorturl": "http://example.com/abcde",
     }
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=status)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, json=json_response, status=status, match=match)
 
     with pytest.raises(YOURLSURLExistsError) as exc_info:
         yourls.shorten(url)
@@ -150,8 +151,8 @@ def test_shorten_keyword_exists(yourls, status):
         "status": "fail",
     }
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=status)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, json=json_response, status=status, match=match)
 
     with pytest.raises(YOURLSKeywordExistsError) as exc_info:
         yourls.shorten(url, keyword="abcde")
@@ -171,8 +172,8 @@ def test_shorten_nourl(yourls):
         "errorCode": "400",
     }
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=400)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, json=json_response, status=400, match=match)
 
     with pytest.raises(YOURLSNoURLError):
         yourls.shorten("")
@@ -190,8 +191,8 @@ def test_shorten_shorturl(yourls):
         "code": "error:noloop",
     }
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=400)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, json=json_response, status=400, match=match)
 
     with pytest.raises(YOURLSNoLoopError):
         yourls.shorten(url)
@@ -209,8 +210,8 @@ def test_expand(yourls):
         "longurl": "http://google.com",
     }
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, json=json_response, status=200, match=match)
 
     assert yourls.expand(keyword) == "http://google.com"
 
@@ -226,8 +227,8 @@ def test_expand_missing(yourls):
         "errorCode": 404,
     }
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=404)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, json=json_response, status=404, match=match)
 
     with pytest.raises(YOURLSHTTPError):
         yourls.expand(keyword)
@@ -251,8 +252,8 @@ def test_url_stats(yourls):
         "message": "success",
     }
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, json=json_response, status=200, match=match)
 
     actual_short_url = yourls.url_stats(keyword)
     expected_short_url = ShortenedURL(
@@ -279,8 +280,8 @@ def test_url_stats_missing(yourls):
         "errorCode": 404,
     }
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=404)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, json=json_response, status=404, match=match)
 
     with pytest.raises(YOURLSHTTPError):
         yourls.url_stats(keyword)
@@ -322,8 +323,8 @@ def test_stats(yourls):
         "statusCode": 200,
     }
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, json=json_response, status=200, match=match)
 
     links, stats = yourls.stats(filter="random", limit=3)
 
@@ -380,8 +381,8 @@ def test_stats_fewer_links_than_limit(yourls):
         "statusCode": 200,
     }
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, json=json_response, status=200, match=match)
 
     links, stats = yourls.stats(filter="top", limit=2)
 
@@ -411,8 +412,8 @@ def test_stats_zero(yourls):
         "statusCode": 200,
     }
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, json=json_response, status=200, match=match)
 
     links, stats = yourls.stats(filter="top", limit=0)
 
@@ -436,8 +437,8 @@ def test_db_stats(yourls):
         "db-stats": {"total_links": "200", "total_clicks": "5000"},
     }
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, json=json_response, status=200, match=match)
 
     stats = yourls.db_stats()
     assert stats == DBStats(total_links=200, total_clicks=5000)
@@ -486,8 +487,8 @@ def test_unknown_json_errors(yourls):
         "errorCode": "400",
     }
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=400)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, json=json_response, status=400, match=match)
 
     with pytest.raises(YOURLSHTTPError):
         yourls.shorten("http://google.com")
@@ -496,8 +497,8 @@ def test_unknown_json_errors(yourls):
 
     json_response = {"status": "fail", "errorCode": "400"}
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=400)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, json=json_response, status=400, match=match)
 
     with pytest.raises(YOURLSHTTPError):
         yourls.shorten("http://bbc.co.uk")
@@ -521,8 +522,8 @@ def test_unknown_json_errors(yourls):
         "shorturl": "http://example.com/abcde",
     }
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, json=json_response, status=200, match=match)
 
     with pytest.raises(YOURLSAPIError):
         yourls.shorten("http://gov.uk")
@@ -543,8 +544,8 @@ def test_unknown_json_errors(yourls):
         "statusCode": 200,
     }
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, json=json_response, status=200, match=match)
 
     with pytest.raises(YOURLSAPIError):
         yourls.shorten("http://youtube.com")
@@ -554,8 +555,34 @@ def test_unknown_json_errors(yourls):
 def test_unknown_errors(yourls):
     params = {"action": "shorturl", "url": "http://google.com"}
 
-    query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, body="", status=400)
+    match = match_params(yourls, params=params)
+    responses.add(POST, yourls.apiurl, body="", status=400, match=match)
 
     with pytest.raises(requests.HTTPError):
         yourls.shorten("http://google.com")
+
+
+@responses.activate
+def test_errors_hide_credentials(yourls):
+    responses.add(POST, yourls.apiurl, body="", status=404)
+
+    with pytest.raises(requests.HTTPError) as exc_info:
+        yourls.db_stats()
+
+    assert yourls.apiurl in str(exc_info.value)
+    assert yourls._data["signature"] not in str(exc_info.value)
+
+
+@pytest.mark.parametrize("status", [301, 307])
+@responses.activate
+def test_redirect(yourls, status):
+    url = "https://example.com/yourls-api.php"
+    responses.add(POST, yourls.apiurl, status=status, headers={"Location": url})
+
+    with pytest.raises(YOURLSHTTPError) as exc_info:
+        yourls.db_stats()
+
+    assert (
+        exc_info.value.args[0]
+        == f"{yourls.apiurl} redirects to {url}. Check the API URL."
+    )

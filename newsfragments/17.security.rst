@@ -1,0 +1,2 @@
+Error messages that include the request URL no longer show your YOURLS signature or password.
+The client now sends them in the body of a ``POST`` request instead.
