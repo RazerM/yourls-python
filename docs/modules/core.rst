@@ -10,8 +10,3 @@ Core
 .. automodule:: yourls.core
    :members:
    :show-inheritance:
-
-Inheritance diagram
-===================
-
-.. inheritance-diagram:: yourls.core

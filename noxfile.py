@@ -53,6 +53,12 @@ def test_latest(session: nox.Session) -> None:
     session.run("pytest", *session.posargs)
 
 
+@nox.session(python="3.13")
+def docs(session: nox.Session) -> None:
+    session.run_install("uv", "sync", "--no-default-groups", "--group=docs")
+    session.run("sphinx-build", "-W", "-b", "html", "docs", "docs/_build/html")
+
+
 @contextmanager
 def restore_file(path: str) -> Iterator[None]:
     with open(path, "rb") as f:

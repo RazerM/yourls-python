@@ -10,8 +10,3 @@ Exceptions
 .. automodule:: yourls.exceptions
    :members:
    :show-inheritance:
-
-Inheritance diagram
-===================
-
-.. inheritance-diagram:: yourls.exceptions

@@ -15,7 +15,7 @@ Overview
 yourls is a Python client for your `YOURLS`_ server. The API is fairly simple,
 and API errors are turned into Python exceptions.
 
-.. _`YOURLS`: http://yourls.org
+.. _`YOURLS`: https://yourls.org
 
 The main functionality is shown here:
 
@@ -101,7 +101,7 @@ exceptions individually if you just want to display the error to the user:
     Requests itself can raise more exceptions, so you might want to catch
     :class:`requests.exceptions.RequestException`.
 
-    `Errors and Exceptions: <http://docs.python-requests.org/en/latest/user/quickstart/#errors-and-exceptions>`_
+    `Errors and Exceptions: <https://requests.readthedocs.io/en/latest/user/quickstart/#errors-and-exceptions>`_
         In the event of a network problem (e.g. DNS failure, refused connection,
         etc), Requests will raise a :class:`~requests.exceptions.ConnectionError`
         exception.
