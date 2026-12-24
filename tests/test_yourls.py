@@ -55,7 +55,7 @@ def test_authentication_parameters():
 @responses.activate
 def test_shorten_new(yourls):
     url = "http://google.com"
-    params = dict(action="shorturl", url=url)
+    params = {"action": "shorturl", "url": url}
 
     json_response = {
         "message": "http://google.com added to database",
@@ -93,7 +93,7 @@ def test_shorten_new(yourls):
 @responses.activate
 def test_shorten_url_exists(yourls):
     url = "http://google.com"
-    params = dict(action="shorturl", url=url)
+    params = {"action": "shorturl", "url": url}
 
     json_response = {
         "title": "Google",
@@ -136,7 +136,7 @@ def test_shorten_url_exists(yourls):
 @responses.activate
 def test_shorten_keyword_exists(yourls):
     url = "http://www.bbc.co.uk"
-    params = dict(action="shorturl", url=url, keyword="abcde")
+    params = {"action": "shorturl", "url": url, "keyword": "abcde"}
 
     json_response = {
         "statusCode": 200,
@@ -157,7 +157,7 @@ def test_shorten_keyword_exists(yourls):
 
 @responses.activate
 def test_shorten_nourl(yourls):
-    params = dict(action="shorturl", url="")
+    params = {"action": "shorturl", "url": ""}
 
     json_response = {
         "status": "fail",
@@ -176,7 +176,7 @@ def test_shorten_nourl(yourls):
 @responses.activate
 def test_shorten_shorturl(yourls):
     url = "http://example.com/abcde"
-    params = dict(action="shorturl", url=url)
+    params = {"action": "shorturl", "url": url}
 
     json_response = {
         "errorCode": "400",
@@ -195,7 +195,7 @@ def test_shorten_shorturl(yourls):
 @responses.activate
 def test_expand(yourls):
     keyword = "abcde"
-    params = dict(action="expand", shorturl=keyword)
+    params = {"action": "expand", "shorturl": keyword}
     json_response = {
         "statusCode": 200,
         "shorturl": "http://fraz.eu/abcde",
@@ -213,7 +213,7 @@ def test_expand(yourls):
 @responses.activate
 def test_expand_missing(yourls):
     keyword = "vwxyz"
-    params = dict(action="expand", shorturl=keyword)
+    params = {"action": "expand", "shorturl": keyword}
 
     json_response = {
         "message": "Error: short URL not found",
@@ -231,7 +231,7 @@ def test_expand_missing(yourls):
 @responses.activate
 def test_url_stats(yourls):
     keyword = "abcde"
-    params = dict(action="url-stats", shorturl=keyword)
+    params = {"action": "url-stats", "shorturl": keyword}
 
     json_response = {
         "link": {
@@ -266,7 +266,7 @@ def test_url_stats(yourls):
 @responses.activate
 def test_url_stats_missing(yourls):
     keyword = "vwxyz"
-    params = dict(action="url-stats", shorturl=keyword)
+    params = {"action": "url-stats", "shorturl": keyword}
 
     json_response = {
         "message": "Error: short URL not found",
@@ -283,7 +283,7 @@ def test_url_stats_missing(yourls):
 
 @responses.activate
 def test_stats(yourls):
-    params = dict(action="stats", filter="rand", limit=3)
+    params = {"action": "stats", "filter": "rand", "limit": 3}
 
     json_response = {
         "message": "success",
@@ -357,7 +357,7 @@ def test_stats(yourls):
 
 @responses.activate
 def test_stats_zero(yourls):
-    params = dict(action="stats", filter="top", limit=0)
+    params = {"action": "stats", "filter": "top", "limit": 0}
 
     json_response = {
         "message": "success",
@@ -383,7 +383,7 @@ def test_stats_invalid_filter(yourls):
 
 @responses.activate
 def test_db_stats(yourls):
-    params = dict(action="db-stats")
+    params = {"action": "db-stats"}
 
     json_response = {
         "message": "success",
@@ -432,7 +432,7 @@ def test_repr():
 
 @responses.activate
 def test_unknown_json_errors(yourls):
-    params = dict(action="shorturl", url="http://google.com")
+    params = {"action": "shorturl", "url": "http://google.com"}
 
     json_response = {
         "status": "fail",
@@ -447,7 +447,7 @@ def test_unknown_json_errors(yourls):
     with pytest.raises(YOURLSHTTPError):
         yourls.shorten("http://google.com")
 
-    params = dict(action="shorturl", url="http://bbc.co.uk")
+    params = {"action": "shorturl", "url": "http://bbc.co.uk"}
 
     json_response = {"status": "fail", "errorCode": "400"}
 
@@ -457,7 +457,7 @@ def test_unknown_json_errors(yourls):
     with pytest.raises(YOURLSHTTPError):
         yourls.shorten("http://bbc.co.uk")
 
-    params = dict(action="shorturl", url="http://gov.uk")
+    params = {"action": "shorturl", "url": "http://gov.uk"}
 
     json_response = {
         "title": "Google",
@@ -482,7 +482,7 @@ def test_unknown_json_errors(yourls):
     with pytest.raises(YOURLSAPIError):
         yourls.shorten("http://gov.uk")
 
-    params = dict(action="shorturl", url="http://youtube.com")
+    params = {"action": "shorturl", "url": "http://youtube.com"}
 
     json_response = {
         "message": "http://google.com added to database",
@@ -507,7 +507,7 @@ def test_unknown_json_errors(yourls):
 
 @responses.activate
 def test_unknown_errors(yourls):
-    params = dict(action="shorturl", url="http://google.com")
+    params = {"action": "shorturl", "url": "http://google.com"}
 
     query_url = make_url(yourls, params=params)
     responses.add(GET, query_url, body="", status=400)

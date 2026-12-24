@@ -110,7 +110,7 @@ def cli(ctx, apiurl, signature, username, password):
     if apiurl is None:
         raise click.UsageError("apiurl missing. See 'yourls --help'")
 
-    auth_params = dict(signature=signature, username=username, password=password)
+    auth_params = {"signature": signature, "username": username, "password": password}
 
     try:
         ctx.obj = YOURLSClient(apiurl=apiurl, **auth_params)

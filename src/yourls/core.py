@@ -9,11 +9,11 @@ class YOURLSClientBase:
     def __init__(self, apiurl, username=None, password=None, signature=None):
         self.apiurl = apiurl
         if username and password and signature is None:
-            self._data = dict(username=username, password=password)
+            self._data = {"username": username, "password": password}
         elif username is None and password is None and signature:
-            self._data = dict(signature=signature)
+            self._data = {"signature": signature}
         elif username is None and password is None and signature is None:
-            self._data = dict()
+            self._data = {}
         else:
             raise TypeError(
                 "If server requires authentication, either pass username and "
@@ -65,7 +65,7 @@ class YOURLSAPIMixin:
 
             requests.exceptions.HTTPError: Generic HTTP error.
         """
-        data = dict(action="shorturl", url=url, keyword=keyword, title=title)
+        data = {"action": "shorturl", "url": url, "keyword": keyword, "title": title}
         jsondata = self._api_request(params=data)
 
         url = _json_to_shortened_url(jsondata["url"], jsondata["shorturl"])
@@ -86,7 +86,7 @@ class YOURLSAPIMixin:
                 YOURLS API.
             requests.exceptions.HTTPError: Generic HTTP error.
         """
-        data = dict(action="expand", shorturl=short)
+        data = {"action": "expand", "shorturl": short}
         jsondata = self._api_request(params=data)
 
         return jsondata["longurl"]
@@ -105,7 +105,7 @@ class YOURLSAPIMixin:
                 YOURLS API.
             requests.exceptions.HTTPError: Generic HTTP error.
         """
-        data = dict(action="url-stats", shorturl=short)
+        data = {"action": "url-stats", "shorturl": short}
         jsondata = self._api_request(params=data)
 
         return _json_to_shortened_url(jsondata["link"])
@@ -140,7 +140,7 @@ class YOURLSAPIMixin:
             msg = "filter must be one of {}".format(", ".join(valid_filters))
             raise ValueError(msg)
 
-        data = dict(action="stats", filter=filter, limit=limit, start=start)
+        data = {"action": "stats", "filter": filter, "limit": limit, "start": start}
         jsondata = self._api_request(params=data)
 
         stats = DBStats(
@@ -166,7 +166,7 @@ class YOURLSAPIMixin:
         Raises:
             requests.exceptions.HTTPError: Generic HTTP Error
         """
-        data = dict(action="db-stats")
+        data = {"action": "db-stats"}
         jsondata = self._api_request(params=data)
 
         stats = DBStats(
