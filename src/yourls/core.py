@@ -45,19 +45,12 @@ class YOURLSAPIMixin:
 
         Raises:
             ~yourls.exceptions.YOURLSKeywordExistsError: The passed keyword
-                already exists.
-
-                .. note::
-
-                    This exception has a ``keyword`` attribute.
+                already exists. This exception has a ``keyword`` attribute.
 
             ~yourls.exceptions.YOURLSURLExistsError: The URL has already been
-                shortened.
-
-                .. note::
-
-                    This exception has a ``url`` attribute, which is an instance
-                    of :py:class:`ShortenedURL` for the existing short URL.
+                shortened. This exception has a ``url`` attribute, which is an
+                instance of :py:class:`~yourls.data.ShortenedURL` for the
+                existing short URL.
 
             ~yourls.exceptions.YOURLSNoURLError: URL missing.
 
