@@ -3,6 +3,7 @@ import sys
 from unittest.mock import patch
 
 import pytest
+
 from yourls import DBStats, ShortenedURL, YOURLSAPIError, YOURLSURLExistsError
 from yourls.__main__ import cli, format_dbstats, format_shorturl, main
 
@@ -34,7 +35,7 @@ def test_cli(set_defaults, capsys):
     with patch_argv, patch_shorten as mock_shorten:
         with pytest.raises(SystemExit):
             main()
-        out, err = capsys.readouterr()
+        _, err = capsys.readouterr()
         assert "authentication paremeters overspecified" in err
         assert not mock_shorten.called
 
@@ -67,7 +68,7 @@ def test_shorten(set_defaults, capsys):
         with pytest.raises(SystemExit):
             main()
         out, _ = capsys.readouterr()
-        expected = "New: {}\n".format(format_shorturl(shorturl))
+        expected = f"New: {format_shorturl(shorturl)}\n"
         assert expected == out
         assert mock_shorten.call_count == 1
 

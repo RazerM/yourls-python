@@ -152,7 +152,7 @@ class YOURLSAPIMixin:
 
         if "links" in jsondata:
             for i in range(1, limit + 1):
-                key = "link_{}".format(i)
+                key = f"link_{i}"
                 links.append(_json_to_shortened_url(jsondata["links"][key]))
 
         return links, stats

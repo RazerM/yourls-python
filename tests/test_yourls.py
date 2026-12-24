@@ -4,6 +4,7 @@ import pytest
 import requests
 import responses
 from responses import GET
+
 from yourls import (
     DBStats,
     ShortenedURL,

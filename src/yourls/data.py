@@ -43,7 +43,7 @@ class ShortenedURL(ReprHelperMixin):
 
     """
 
-    __slots__ = ("shorturl", "url", "title", "date", "ip", "clicks", "keyword")
+    __slots__ = ("clicks", "date", "ip", "keyword", "shorturl", "title", "url")
 
     def __init__(self, shorturl, url, title, date, ip, clicks, keyword=None):
         self.shorturl = shorturl

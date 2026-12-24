@@ -12,7 +12,6 @@ from .log import logger
 
 __all__ = (
     "DBStats",
-    "logger",
     "ShortenedURL",
     "YOURLSAPIError",
     "YOURLSAPIMixin",
@@ -23,4 +22,5 @@ __all__ = (
     "YOURLSNoLoopError",
     "YOURLSNoURLError",
     "YOURLSURLExistsError",
+    "logger",
 )

@@ -6,6 +6,7 @@ from contextlib import contextmanager
 
 import click
 import requests
+
 from yourls import YOURLSAPIError, YOURLSClient, YOURLSURLExistsError
 
 """yourls
@@ -158,7 +159,7 @@ def shorten(yourls, url, keyword, title, only_new, simple):
     else:
         status = "New: " if new else "Exists: "
 
-    click.echo("{status}{linkstr}".format(status=status, linkstr=linkstr))
+    click.echo(f"{status}{linkstr}")
 
 
 @cli.command()
