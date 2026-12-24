@@ -14,6 +14,7 @@
 from __future__ import absolute_import, division, print_function
 
 from contextlib import suppress
+from importlib.metadata import metadata
 from numbers import Number
 import os
 import re
@@ -62,18 +63,12 @@ source_suffix = '.rst'
 # The master toctree document.
 master_doc = 'index'
 
-# Parse metadata from __init__.py
-INIT_FILE = '../yourls/__init__.py'
-init_data = open(INIT_FILE).read()
+METADATA = metadata('yourls')
 
-metadata = dict(re.findall("__([a-z]+)__ = '([^']+)'", init_data))
+RELEASE = METADATA['Version']
+DESCRIPTION = METADATA['Summary']
 
-RELEASE = metadata['version']
-LICENSE = metadata['license']
-DESCRIPTION = metadata['description']
-
-AUTHOR_EMAIL = metadata['author']
-AUTHOR, EMAIL = re.match(r'(.*) <(.*)>', AUTHOR_EMAIL).groups()
+AUTHOR, EMAIL = re.match(r'(.*) <(.*)>', METADATA['Author-email']).groups()
 
 
 ver_parts = RELEASE.split('.')

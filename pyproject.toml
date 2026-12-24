@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "yourls"
+version = "1.2.3"
+description = "Python client for YOURLS."
+readme = "README.rst"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [
+    { name = "Frazer McLean", email = "frazer@frazermclean.co.uk" },
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "click",
+    "logbook>=0.10.0",
+    "represent>=1.4.0",
+    "requests",
+    "six",
+]
+
+[project.scripts]
+yourls = "yourls.__main__:cli"
+
+[project.urls]
+Documentation = "https://yourls-python.readthedocs.io"
+"Source Code" = "https://github.com/RazerM/yourls-python"
+Issues = "https://github.com/RazerM/yourls-python/issues"
+Changelog = "https://yourls-python.readthedocs.io/en/latest/changelog.html"
+
+[dependency-groups]
+test = [
+    "pytest>=9.0.3",
+    "responses>=0.26.0",
+]
