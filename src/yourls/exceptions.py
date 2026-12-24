@@ -3,24 +3,28 @@ from requests import HTTPError
 
 class YOURLSAPIError(Exception):
     """Base exception."""
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
 
 class YOURLSHTTPError(YOURLSAPIError, HTTPError):
     """Raised when YOURLS API returns HTTP error with response."""
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
 
 class YOURLSNoLoopError(YOURLSHTTPError):
     """Raised when trying to shorten a shortened URL."""
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
 
 class YOURLSNoURLError(YOURLSHTTPError):
     """Raised when trying to shorten an empty URL."""
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
@@ -33,8 +37,9 @@ class YOURLSKeywordExistsError(YOURLSAPIError):
        Existing keyword.
 
     """
+
     def __init__(self, *args, **kwargs):
-        self.keyword = kwargs.pop('keyword')
+        self.keyword = kwargs.pop("keyword")
         super().__init__(*args, **kwargs)
 
 
@@ -45,6 +50,7 @@ class YOURLSURLExistsError(YOURLSAPIError):
 
        Instance of :py:class:`~yourls.data.ShortenedURL` for existing URL.
     """
+
     def __init__(self, *args, **kwargs):
-        self.url = kwargs.pop('url')
+        self.url = kwargs.pop("url")
         super().__init__(*args, **kwargs)

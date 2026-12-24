@@ -4,8 +4,13 @@ from represent import ReprHelperMixin
 from requests import HTTPError
 
 from .exceptions import (
-    YOURLSAPIError, YOURLSHTTPError, YOURLSKeywordExistsError,
-    YOURLSNoLoopError, YOURLSNoURLError, YOURLSURLExistsError)
+    YOURLSAPIError,
+    YOURLSHTTPError,
+    YOURLSKeywordExistsError,
+    YOURLSNoLoopError,
+    YOURLSNoURLError,
+    YOURLSURLExistsError,
+)
 from .log import logger
 
 
@@ -37,7 +42,8 @@ class ShortenedURL(ReprHelperMixin):
        Number of clicks the shortened URL has received.
 
     """
-    __slots__ = ('shorturl', 'url', 'title', 'date', 'ip', 'clicks', 'keyword')
+
+    __slots__ = ("shorturl", "url", "title", "date", "ip", "clicks", "keyword")
 
     def __init__(self, shorturl, url, title, date, ip, clicks, keyword=None):
         self.shorturl = shorturl
@@ -49,18 +55,18 @@ class ShortenedURL(ReprHelperMixin):
         self.keyword = keyword
 
     def _repr_helper_(self, r):
-        r.keyword_from_attr('shorturl')
-        r.keyword_from_attr('url')
-        r.keyword_from_attr('title')
-        r.keyword_from_attr('date')
-        r.keyword_from_attr('ip')
-        r.keyword_from_attr('clicks')
+        r.keyword_from_attr("shorturl")
+        r.keyword_from_attr("url")
+        r.keyword_from_attr("title")
+        r.keyword_from_attr("date")
+        r.keyword_from_attr("ip")
+        r.keyword_from_attr("clicks")
         if self.keyword is not None:
-            r.keyword_from_attr('keyword')
+            r.keyword_from_attr("keyword")
 
     def __eq__(self, other):
         if isinstance(other, ShortenedURL):
-            params = ('shorturl', 'url', 'title', 'date', 'ip', 'clicks', 'keyword')
+            params = ("shorturl", "url", "title", "date", "ip", "clicks", "keyword")
             return all(getattr(self, p) == getattr(other, p) for p in params)
         else:
             return NotImplemented
@@ -77,19 +83,20 @@ class DBStats(ReprHelperMixin):
 
        Total number of links in the database.
     """
-    __slots__ = ('total_clicks', 'total_links')
+
+    __slots__ = ("total_clicks", "total_links")
 
     def __init__(self, total_clicks, total_links):
         self.total_clicks = total_clicks
         self.total_links = total_links
 
     def _repr_helper_(self, r):
-        r.keyword_from_attr('total_clicks')
-        r.keyword_from_attr('total_links')
+        r.keyword_from_attr("total_clicks")
+        r.keyword_from_attr("total_links")
 
     def __eq__(self, other):
         if isinstance(other, DBStats):
-            params = ('total_clicks', 'total_links')
+            params = ("total_clicks", "total_links")
             return all(getattr(self, p) == getattr(other, p) for p in params)
         else:
             return NotImplemented
@@ -101,17 +108,17 @@ def _handle_api_error_with_json(http_exc, jsondata, response):
     requests' raise_for_status doesn't show the user the YOURLS json response,
     so we parse that here and raise nicer exceptions.
     """
-    if 'code' in jsondata and 'message' in jsondata:
-        code = jsondata['code']
-        message = jsondata['message']
+    if "code" in jsondata and "message" in jsondata:
+        code = jsondata["code"]
+        message = jsondata["message"]
 
-        if code == 'error:noloop':
+        if code == "error:noloop":
             raise YOURLSNoLoopError(message, response=response)
-        elif code == 'error:nourl':
+        elif code == "error:nourl":
             raise YOURLSNoURLError(message, response=response)
 
-    elif 'message' in jsondata:
-        message = jsondata['message']
+    elif "message" in jsondata:
+        message = jsondata["message"]
         raise YOURLSHTTPError(message, response=response)
 
     http_error_message = http_exc.args[0]
@@ -132,8 +139,11 @@ def _validate_yourls_response(response, data):
         except ValueError:
             reraise = True
         else:
-            logger.debug('Received error {response} with JSON {json}',
-                         response=response, json=jsondata)
+            logger.debug(
+                "Received error {response} with JSON {json}",
+                response=response,
+                json=jsondata,
+            )
             _handle_api_error_with_json(http_exc, jsondata, response)
 
         if reraise:
@@ -143,19 +153,20 @@ def _validate_yourls_response(response, data):
         # about the request.
         jsondata = response.json()
 
-        logger.debug('Received {response} with JSON {json}', response=response,
-                     json=jsondata)
+        logger.debug(
+            "Received {response} with JSON {json}", response=response, json=jsondata
+        )
 
-        if {'status', 'code', 'message'} <= set(jsondata.keys()):
-            status = jsondata['status']
-            code = jsondata['code']
-            message = jsondata['message']
+        if {"status", "code", "message"} <= set(jsondata.keys()):
+            status = jsondata["status"]
+            code = jsondata["code"]
+            message = jsondata["message"]
 
-            if status == 'fail':
-                if code == 'error:keyword':
-                    raise YOURLSKeywordExistsError(message, keyword=data['keyword'])
-                elif code == 'error:url':
-                    url = _json_to_shortened_url(jsondata['url'], jsondata['shorturl'])
+            if status == "fail":
+                if code == "error:keyword":
+                    raise YOURLSKeywordExistsError(message, keyword=data["keyword"])
+                elif code == "error:url":
+                    url = _json_to_shortened_url(jsondata["url"], jsondata["shorturl"])
                     raise YOURLSURLExistsError(message, url=url)
                 else:
                     raise YOURLSAPIError(message)
@@ -168,26 +179,27 @@ def _validate_yourls_response(response, data):
 
 def _json_to_shortened_url(urldata, shorturl=None):
     if shorturl is None:
-        shorturl = urldata['shorturl']
+        shorturl = urldata["shorturl"]
 
-    if 'date' in urldata:
-        date = urldata['date']
-    elif 'timestamp' in urldata:
-        date = urldata['timestamp']
+    if "date" in urldata:
+        date = urldata["date"]
+    elif "timestamp" in urldata:
+        date = urldata["timestamp"]
     else:
         raise YOURLSAPIError("Expected 'date' or 'timestamp' key in JSON response.")
 
-    keyword = urldata.get('keyword', None)
+    keyword = urldata.get("keyword", None)
 
-    clicks = int(urldata.get('clicks', '0'))
+    clicks = int(urldata.get("clicks", "0"))
 
     url = ShortenedURL(
         shorturl=shorturl,
-        url=urldata['url'],
-        title=urldata['title'],
-        date=datetime.strptime(date, '%Y-%m-%d %H:%M:%S'),
-        ip=urldata['ip'],
+        url=urldata["url"],
+        title=urldata["title"],
+        date=datetime.strptime(date, "%Y-%m-%d %H:%M:%S"),
+        ip=urldata["ip"],
         clicks=clicks,
-        keyword=keyword)
+        keyword=keyword,
+    )
 
     return url

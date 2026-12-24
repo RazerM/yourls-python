@@ -24,17 +24,19 @@ Options:
 """
 
 config = ConfigParser()
-config_paths = ['.yourls', os.path.expanduser('~/.yourls')]
+config_paths = [".yourls", os.path.expanduser("~/.yourls")]
 config.read(config_paths)
 
 
 def config_value(name):
     """Return callable that returns config value if it exists."""
+
     def get():
         try:
-            return config.get('yourls', name)
+            return config.get("yourls", name)
         except (NoOptionError, NoSectionError):
             return None
+
     return get
 
 
@@ -45,12 +47,12 @@ def catch_exceptions():
     except (YOURLSAPIError, requests.RequestException) as exc:
         error_msg = exc.args[0]
         # Prevent duplicate "Error: ", because Click adds it too.
-        error_msg = error_msg.replace('Error: ', '')
+        error_msg = error_msg.replace("Error: ", "")
         raise click.ClickException(error_msg)
 
 
 def format_shorturl(shorturl):
-    title = shorturl.title.replace('"', r'\"')
+    title = shorturl.title.replace('"', r"\"")
 
     fstring = textwrap.dedent("""
     {s.shorturl}
@@ -63,10 +65,11 @@ def format_shorturl(shorturl):
 
     terminal_size = shutil.get_terminal_size(fallback=(80, 20))
 
-    indent = len('  clicks: ')  # longest row
+    indent = len("  clicks: ")  # longest row
     width = terminal_size.columns - indent
     textwrapper = textwrap.TextWrapper(
-        width=width, initial_indent='', subsequent_indent=' ' * indent)
+        width=width, initial_indent="", subsequent_indent=" " * indent
+    )
     url = textwrapper.fill(shorturl.url)
     title = textwrapper.fill(shorturl.title)
 
@@ -74,15 +77,15 @@ def format_shorturl(shorturl):
 
 
 def format_dbstats(dbstats):
-    fstring = '{s.total_clicks} total clicks, {s.total_links} total links'
+    fstring = "{s.total_clicks} total clicks, {s.total_links} total links"
     return fstring.format(s=dbstats)
 
 
 @click.group()
-@click.option('--apiurl', default=config_value('apiurl'))
-@click.option('--signature', default=config_value('signature'))
-@click.option('--username', default=config_value('username'))
-@click.option('--password', default=config_value('password'))
+@click.option("--apiurl", default=config_value("apiurl"))
+@click.option("--signature", default=config_value("signature"))
+@click.option("--username", default=config_value("username"))
+@click.option("--password", default=config_value("password"))
 @click.pass_context
 def cli(ctx, apiurl, signature, username, password):
     """Command line interface for YOURLS.
@@ -112,19 +115,26 @@ def cli(ctx, apiurl, signature, username, password):
     try:
         ctx.obj = YOURLSClient(apiurl=apiurl, **auth_params)
     except TypeError:
-        raise click.UsageError("authentication paremeters overspecified. "
-                               "See 'yourls --help'")
+        raise click.UsageError(
+            "authentication paremeters overspecified. See 'yourls --help'"
+        )
 
 
 @cli.command()
-@click.argument('url')
-@click.option('--keyword', '-k')
-@click.option('--title', '-t')
-@click.option('--only-new/--allow-existing', default=False,
-              help="Exit with error if URL has already been shortened. "
-                   "(Default: allow existing)")
-@click.option('--simple', '-s', is_flag=True,
-              help='Print short URL instead of full ShortenedURL object')
+@click.argument("url")
+@click.option("--keyword", "-k")
+@click.option("--title", "-t")
+@click.option(
+    "--only-new/--allow-existing",
+    default=False,
+    help="Exit with error if URL has already been shortened. (Default: allow existing)",
+)
+@click.option(
+    "--simple",
+    "-s",
+    is_flag=True,
+    help="Print short URL instead of full ShortenedURL object",
+)
 @click.pass_obj
 def shorten(yourls, url, keyword, title, only_new, simple):
     new = True
@@ -144,15 +154,15 @@ def shorten(yourls, url, keyword, title, only_new, simple):
         linkstr = format_shorturl(shorturl)
 
     if only_new:
-        status = ''
+        status = ""
     else:
-        status = 'New: ' if new else 'Exists: '
+        status = "New: " if new else "Exists: "
 
-    click.echo('{status}{linkstr}'.format(status=status, linkstr=linkstr))
+    click.echo("{status}{linkstr}".format(status=status, linkstr=linkstr))
 
 
 @cli.command()
-@click.argument('shorturl')
+@click.argument("shorturl")
 @click.pass_obj
 def expand(yourls, shorturl):
     with catch_exceptions():
@@ -160,8 +170,8 @@ def expand(yourls, shorturl):
     click.echo(longurl)
 
 
-@cli.command('url-stats')
-@click.argument('shorturl')
+@cli.command("url-stats")
+@click.argument("shorturl")
 @click.pass_obj
 def url_stats(yourls, shorturl):
     with catch_exceptions():
@@ -172,11 +182,15 @@ def url_stats(yourls, shorturl):
 
 
 @cli.command(help="Filter links by 'top', 'bottom', 'rand', or 'last'")
-@click.argument('filter', type=click.Choice(('top', 'bottom', 'rand', 'last')))
-@click.argument('limit', type=int)
-@click.option('--start', '-b', type=int)
-@click.option('--simple', '-s', is_flag=True,
-              help='Print short URLs instead of full ShortenedURL objects')
+@click.argument("filter", type=click.Choice(("top", "bottom", "rand", "last")))
+@click.argument("limit", type=int)
+@click.option("--start", "-b", type=int)
+@click.option(
+    "--simple",
+    "-s",
+    is_flag=True,
+    help="Print short URLs instead of full ShortenedURL objects",
+)
 @click.pass_obj
 def stats(yourls, filter, limit, start, simple):
     with catch_exceptions():
@@ -190,7 +204,7 @@ def stats(yourls, filter, limit, start, simple):
         click.echo(linkstr)
 
 
-@cli.command('db-stats')
+@cli.command("db-stats")
 @click.pass_obj
 def db_stats(yourls):
     with catch_exceptions():
@@ -199,8 +213,8 @@ def db_stats(yourls):
 
 
 def main():
-    cli(prog_name='yourls')
+    cli(prog_name="yourls")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
