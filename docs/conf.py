@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # yourls documentation build configuration file.
 #
@@ -11,7 +10,6 @@
 #
 # All configuration values have a default; values that are commented out
 # serve to show the default.
-from __future__ import absolute_import, division, print_function
 
 from contextlib import suppress
 from importlib.metadata import metadata

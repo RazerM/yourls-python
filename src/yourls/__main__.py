@@ -1,10 +1,7 @@
-# coding: utf-8
-from __future__ import absolute_import, division, print_function
-
 import os.path
 import shutil
-import sys
 import textwrap
+from configparser import ConfigParser, NoOptionError, NoSectionError
 from contextlib import contextmanager
 
 import click
@@ -25,17 +22,6 @@ Options:
   -t <title>, --title <title>
   -s <start>, --start <start>  Filter start number
 """
-
-if sys.version_info >= (3, 2):
-    from configparser import ConfigParser, NoOptionError, NoSectionError
-else:
-    try:
-        from ConfigParser import (
-            SafeConfigParser as ConfigParser, NoOptionError, NoSectionError)
-    except ImportError:
-        from configparser import (
-            SafeConfigParser as ConfigParser, NoOptionError, NoSectionError)
-
 
 config = ConfigParser()
 config_paths = ['.yourls', os.path.expanduser('~/.yourls')]
@@ -66,7 +52,7 @@ def catch_exceptions():
 def format_shorturl(shorturl):
     title = shorturl.title.replace('"', r'\"')
 
-    fstring = textwrap.dedent(u"""
+    fstring = textwrap.dedent("""
     {s.shorturl}
       url:    {url}
       title:  {title}
@@ -75,14 +61,10 @@ def format_shorturl(shorturl):
       clicks: {s.clicks}
     """).strip()
 
-    try:
-        terminal_size = shutil.get_terminal_size(fallback=(80, 20))
-        columns = terminal_size.columns
-    except AttributeError:
-        columns = 80
+    terminal_size = shutil.get_terminal_size(fallback=(80, 20))
 
     indent = len('  clicks: ')  # longest row
-    width = columns - indent
+    width = terminal_size.columns - indent
     textwrapper = textwrap.TextWrapper(
         width=width, initial_indent='', subsequent_indent=' ' * indent)
     url = textwrapper.fill(shorturl.url)
@@ -92,7 +74,7 @@ def format_shorturl(shorturl):
 
 
 def format_dbstats(dbstats):
-    fstring = u'{s.total_clicks} total clicks, {s.total_links} total links'
+    fstring = '{s.total_clicks} total clicks, {s.total_links} total links'
     return fstring.format(s=dbstats)
 
 
@@ -164,9 +146,9 @@ def shorten(yourls, url, keyword, title, only_new, simple):
     if only_new:
         status = ''
     else:
-        status = u'New: ' if new else u'Exists: '
+        status = 'New: ' if new else 'Exists: '
 
-    click.echo(u'{status}{linkstr}'.format(status=status, linkstr=linkstr))
+    click.echo('{status}{linkstr}'.format(status=status, linkstr=linkstr))
 
 
 @cli.command()

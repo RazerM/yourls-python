@@ -26,7 +26,6 @@ dependencies = [
     "logbook>=0.10.0",
     "represent>=1.4.0",
     "requests",
-    "six",
 ]
 
 [project.scripts]

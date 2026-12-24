@@ -1,13 +1,10 @@
-# coding: utf-8
-from __future__ import absolute_import, division, print_function
-
 import requests
 
 from .data import (
     DBStats, _json_to_shortened_url, _validate_yourls_response)
 
 
-class YOURLSClientBase(object):
+class YOURLSClientBase:
     """Base class for YOURLS client that provides initialiser and api request method."""
     def __init__(self, apiurl, username=None, password=None, signature=None):
         self.apiurl = apiurl
@@ -33,7 +30,7 @@ class YOURLSClientBase(object):
         return jsondata
 
 
-class YOURLSAPIMixin(object):
+class YOURLSAPIMixin:
     """Mixin to provide default YOURLS API methods."""
     def shorten(self, url, keyword=None, title=None):
         """Shorten URL with optional keyword and title.

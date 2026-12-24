@@ -155,7 +155,7 @@ If you want to support YOURLS plugins that add API methods
 
     from yourls import YOURLSClientBase, YOURLSAPIMixin
 
-    class YOURLSDeleteMixin(object):
+    class YOURLSDeleteMixin:
         def delete(short):
             data = dict(action='delete', shorturl=short)
             self._api_request(params=data)
