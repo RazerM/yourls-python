@@ -22,10 +22,10 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
-    "click",
-    "logbook>=0.10.0",
-    "represent>=1.4.0",
-    "requests",
+    "click>=8.1.0",
+    "logbook>=1.10.1",
+    "represent>=2.0",
+    "requests>=2.30.0",
 ]
 
 [project.scripts]
