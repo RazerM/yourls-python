@@ -102,13 +102,31 @@ class DBStats(ReprHelperMixin):
             return NotImplemented
 
 
-def _handle_api_error_with_json(http_exc, jsondata, response):
+def _raise_if_exists(jsondata, data):
+    """Raise an exception if the URL or keyword already exists.
+
+    YOURLS sends this error with an HTTP status of 200, 400 or 409, depending on
+    its version.
+    """
+    code = jsondata["code"]
+    message = jsondata["message"]
+
+    if code == "error:keyword":
+        raise YOURLSKeywordExistsError(message, keyword=data["keyword"])
+    elif code == "error:url":
+        url = _json_to_shortened_url(jsondata["url"], jsondata["shorturl"])
+        raise YOURLSURLExistsError(message, url=url)
+
+
+def _handle_api_error_with_json(http_exc, jsondata, response, data):
     """Handle YOURLS API errors.
 
     requests' raise_for_status doesn't show the user the YOURLS json response,
     so we parse that here and raise nicer exceptions.
     """
     if "code" in jsondata and "message" in jsondata:
+        _raise_if_exists(jsondata, data)
+
         code = jsondata["code"]
         message = jsondata["message"]
 
@@ -144,7 +162,7 @@ def _validate_yourls_response(response, data):
                 response=response,
                 json=jsondata,
             )
-            _handle_api_error_with_json(http_exc, jsondata, response)
+            _handle_api_error_with_json(http_exc, jsondata, response, data)
 
         if reraise:
             raise
@@ -158,18 +176,9 @@ def _validate_yourls_response(response, data):
         )
 
         if {"status", "code", "message"} <= set(jsondata.keys()):
-            status = jsondata["status"]
-            code = jsondata["code"]
-            message = jsondata["message"]
-
-            if status == "fail":
-                if code == "error:keyword":
-                    raise YOURLSKeywordExistsError(message, keyword=data["keyword"])
-                elif code == "error:url":
-                    url = _json_to_shortened_url(jsondata["url"], jsondata["shorturl"])
-                    raise YOURLSURLExistsError(message, url=url)
-                else:
-                    raise YOURLSAPIError(message)
+            if jsondata["status"] == "fail":
+                _raise_if_exists(jsondata, data)
+                raise YOURLSAPIError(jsondata["message"])
             else:
                 return jsondata
         else:

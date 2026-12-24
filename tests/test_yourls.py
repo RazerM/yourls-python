@@ -91,8 +91,10 @@ def test_shorten_new(yourls):
     assert actual_short_url == expected_short_url
 
 
+@pytest.mark.parametrize("status", [200, 400, 409])
 @responses.activate
-def test_shorten_url_exists(yourls):
+def test_shorten_url_exists(yourls, status):
+    """The status depends on the version of YOURLS."""
     url = "http://google.com"
     params = {"action": "shorturl", "url": url}
 
@@ -106,7 +108,7 @@ def test_shorten_url_exists(yourls):
             "date": "2015-01-01 14:31:04",
             "clicks": "123",
         },
-        "statusCode": 200,
+        "statusCode": status,
         "code": "error:url",
         "status": "fail",
         "message": "http://google.com already exists in database",
@@ -114,7 +116,7 @@ def test_shorten_url_exists(yourls):
     }
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200)
+    responses.add(GET, query_url, json=json_response, status=status)
 
     with pytest.raises(YOURLSURLExistsError) as exc_info:
         yourls.shorten(url)
@@ -134,20 +136,22 @@ def test_shorten_url_exists(yourls):
     assert actual_short_url == expected_short_url
 
 
+@pytest.mark.parametrize("status", [200, 400])
 @responses.activate
-def test_shorten_keyword_exists(yourls):
+def test_shorten_keyword_exists(yourls, status):
+    """The status depends on the version of YOURLS."""
     url = "http://www.bbc.co.uk"
     params = {"action": "shorturl", "url": url, "keyword": "abcde"}
 
     json_response = {
-        "statusCode": 200,
+        "statusCode": status,
         "code": "error:keyword",
         "message": "Short URL abcde already exists in database or is reserved",
         "status": "fail",
     }
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200)
+    responses.add(GET, query_url, json=json_response, status=status)
 
     with pytest.raises(YOURLSKeywordExistsError) as exc_info:
         yourls.shorten(url, keyword="abcde")
