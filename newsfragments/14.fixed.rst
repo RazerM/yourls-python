@@ -1,0 +1,2 @@
+Fixed a crash in the :doc:`command line interface <cli>` when it can't reach the server.
+It now shows the connection error.
