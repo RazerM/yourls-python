@@ -1,7 +1,16 @@
 # Change Log
 
 ## [Unreleased][unreleased]
-N/A
+### Added
+- Support for Python 3.11 to 3.15.
+
+### Changed
+- Raised the minimum versions of click, Logbook, Represent and Requests.
+
+### Removed
+- Support for Python 3.10 and older, including Python 2.7.
+- `yourls.__version__`, `__author__`, `__license__` and `__description__`. Use
+  `importlib.metadata` instead.
 
 ## [1.2.3][]
 ### Fixed
