@@ -38,7 +38,42 @@ Issues = "https://github.com/RazerM/yourls-python/issues"
 Changelog = "https://yourls-python.readthedocs.io/en/latest/changelog.html"
 
 [dependency-groups]
+dev = [
+    { include-group = "check-sdist" },
+    { include-group = "coverage" },
+    { include-group = "nox" },
+    { include-group = "test" },
+]
+check-sdist = [
+    "check-sdist>=1.5.0",
+]
+coverage = [
+    "coverage[toml]>=7.14.1",
+]
+nox = [
+    "nox>=2026.4.10",
+]
 test = [
     "pytest>=9.0.3",
     "responses>=0.26.0",
 ]
+
+[tool.coverage.run]
+branch = true
+relative_files = true
+source = ["src/yourls", "tests/"]
+parallel = true
+
+[tool.coverage.paths]
+source = ["src/yourls", ".nox/**/site-packages/yourls"]
+
+[tool.coverage.report]
+precision = 1
+exclude_also = [
+    '^\s*return NotImplemented\b',
+    '^if __name__ == .__main__.:$',
+]
+
+[tool.pytest]
+addopts = ["-r", "s"]
+testpaths = ["tests"]
