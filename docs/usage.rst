@@ -23,11 +23,11 @@ The main functionality is shown here:
 
     >>> from yourls import YOURLSClient
 
-    >>> yourls = YOURLSClient('http://example.com/yourls-api.php', signature='6f344c2a8p')
+    >>> yourls = YOURLSClient('https://example.com/yourls-api.php', signature='6f344c2a8p')
     >>> shorturl = yourls.shorten('http://google.com')
     >>> shorturl
     ShortenedURL(
-        shorturl='http://example.com/abcde',
+        shorturl='https://example.com/abcde',
         url='http://google.com',
         title='Google',
         date=datetime.datetime(2015, 10, 31, 14, 31, 4),
@@ -37,12 +37,12 @@ The main functionality is shown here:
 
     >>> yourls.expand('abcde')
     'http://google.com'
-    >>> yourls.expand('http://example.com/abcde')
+    >>> yourls.expand('https://example.com/abcde')
     'http://google.com'
 
     >>> yourls.url_stats('abcde')
     ShortenedURL(
-        shorturl='http://example.com/abcde',
+        shorturl='https://example.com/abcde',
         url='http://google.com',
         title='Google',
         date=datetime.datetime(2015, 10, 31, 14, 31, 4),
@@ -53,7 +53,7 @@ The main functionality is shown here:
     >>> links, stats = yourls.stats(filter='random', limit=2)
     >>> links
     [ShortenedURL(
-        shorturl='http://example.com/abcde',
+        shorturl='https://example.com/abcde',
         url='http://google.com',
         title='Google',
         date=datetime.datetime(2015, 10, 31, 14, 31, 4),
@@ -61,7 +61,7 @@ The main functionality is shown here:
         clicks=2,
         keyword='abcde'),
     ShortenedURL(
-        shorturl='http://example.com/gd65t',
+        shorturl='https://example.com/gd65t',
         url='http://www.youtube.com',
         title='YouTube',
         date=datetime.datetime(2015, 10, 31, 11, 34, 5),
@@ -128,7 +128,7 @@ handler.
 
     logger.disabled = False
 
-    yourls = YOURLSClient('http://example.com/yourls-api.php', signature='6f344c2a8p')
+    yourls = YOURLSClient('https://example.com/yourls-api.php', signature='6f344c2a8p')
 
     with StderrHandler():
         yourls.shorten('http://www.google.com')
@@ -140,7 +140,7 @@ In our example, we would see the following output:
 
 .. code::
 
-    [2015-11-01 17:15:57.899368] DEBUG: yourls: Received <Response [200]> with JSON {'message': 'http://www.google.com added to database', 'url': {'keyword': 'abcde', 'title': 'Google', 'date': '2015-11-01 17:15:57', 'url': 'http://www.google.com', 'ip': '203.0.113.0'}, 'status': 'success', 'shorturl': 'http://example.com/abcde', 'title': 'Google', 'statusCode': 200}
+    [2015-11-01 17:15:57.899368] DEBUG: yourls: Received <Response [200]> with JSON {'message': 'http://www.google.com added to database', 'url': {'keyword': 'abcde', 'title': 'Google', 'date': '2015-11-01 17:15:57', 'url': 'http://www.google.com', 'ip': '203.0.113.0'}, 'status': 'success', 'shorturl': 'https://example.com/abcde', 'title': 'Google', 'statusCode': 200}
 
 API Plugins
 -----------

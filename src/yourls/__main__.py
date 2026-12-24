@@ -104,7 +104,7 @@ def cli(ctx, apiurl, signature, username, password):
 
     \b
     [yourls]
-    apiurl = http://example.com/yourls-api.php
+    apiurl = https://example.com/yourls-api.php
     signature = abcdefghij
     """
     if apiurl is None:

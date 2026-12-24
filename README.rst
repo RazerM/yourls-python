@@ -17,10 +17,10 @@ Example
 
    >>> from yourls import YOURLSClient
 
-   >>> yourls = YOURLSClient('http://example.com/yourls-api.php', signature='6f344c2a8p')
+   >>> yourls = YOURLSClient('https://example.com/yourls-api.php', signature='6f344c2a8p')
    >>> yourls.shorten('http://google.com')
    ShortenedURL(
-       shorturl='http://example.com/abcde',
+       shorturl='https://example.com/abcde',
        url='http://google.com',
        title='Google',
        date=datetime.datetime(2015, 10, 31, 14, 31, 4),
