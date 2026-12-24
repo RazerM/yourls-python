@@ -1,0 +1,30 @@
+services:
+  yourls:
+    image: yourls:1.10.6
+    ports:
+      - "127.0.0.1:8085:8080"
+    environment:
+      YOURLS_SITE: http://127.0.0.1:8085
+      YOURLS_USER: user
+      YOURLS_PASS: hunter2
+      YOURLS_COOKIEKEY: yourls-python
+      YOURLS_DB_HOST: mariadb
+      YOURLS_DB_PASS: hunter2
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    healthcheck:
+      test: curl --fail --silent http://127.0.0.1:8080/admin/install.php
+      interval: 1s
+      retries: 60
+  mariadb:
+    image: mariadb:lts
+    environment:
+      MARIADB_ROOT_PASSWORD: hunter2
+      MARIADB_DATABASE: yourls
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: healthcheck.sh --connect --innodb_initialized
+      interval: 1s
+      retries: 60

@@ -7,3 +7,10 @@ updates:
     open-pull-requests-limit: 1024
     cooldown:
       default-days: 7
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: daily
+    open-pull-requests-limit: 1024
+    cooldown:
+      default-days: 7

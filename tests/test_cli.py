@@ -8,16 +8,7 @@ from urllib3 import HTTPConnectionPool
 from urllib3.exceptions import MaxRetryError
 
 from yourls import DBStats, ShortenedURL, YOURLSAPIError, YOURLSURLExistsError
-from yourls.__main__ import cli, format_dbstats, format_shorturl, main
-
-
-@pytest.fixture(scope="module")
-def set_defaults():
-    """We load the option defaults from config files; reset the defaults here
-    so we can test.
-    """
-    for param in cli.params:
-        param.default = None
+from yourls.__main__ import format_dbstats, format_shorturl, main
 
 
 def test_cli(set_defaults, capsys):

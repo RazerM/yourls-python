@@ -1,0 +1,2 @@
+With YOURLS 1.9 and later, :meth:`~yourls.core.YOURLSAPIMixin.shorten` raises :class:`~yourls.exceptions.YOURLSURLExistsError` and :class:`~yourls.exceptions.YOURLSKeywordExistsError` again, instead of :class:`~yourls.exceptions.YOURLSHTTPError`.
+The ``yourls shorten`` command shows the existing short URL again.
