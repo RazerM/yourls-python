@@ -10,9 +10,9 @@ from yourls import (
     YOURLSURLExistsError)
 
 
-@pytest.yield_fixture(scope='module')
+@pytest.fixture(scope='module')
 def yourls():
-    yield YOURLSClient(apiurl='http://example.com/yourls-api.php', signature='6f344c2a8p')
+    return YOURLSClient(apiurl='http://example.com/yourls-api.php', signature='6f344c2a8p')
 
 
 def make_url(yourls, params):
@@ -64,8 +64,7 @@ def test_shorten_new(yourls):
     }
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200,
-                  match_querystring=True)
+    responses.add(GET, query_url, json=json_response, status=200)
 
     actual_short_url = yourls.shorten(url)
     expected_short_url = ShortenedURL(
@@ -104,8 +103,7 @@ def test_shorten_url_exists(yourls):
     }
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200,
-                  match_querystring=True)
+    responses.add(GET, query_url, json=json_response, status=200)
 
     with pytest.raises(YOURLSURLExistsError) as exc_info:
         yourls.shorten(url)
@@ -137,8 +135,7 @@ def test_shorten_keyword_exists(yourls):
     }
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200,
-                  match_querystring=True)
+    responses.add(GET, query_url, json=json_response, status=200)
 
     with pytest.raises(YOURLSKeywordExistsError) as exc_info:
         yourls.shorten(url, keyword='abcde')
@@ -159,8 +156,7 @@ def test_shorten_nourl(yourls):
     }
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=400,
-                  match_querystring=True)
+    responses.add(GET, query_url, json=json_response, status=400)
 
     with pytest.raises(YOURLSNoURLError):
         yourls.shorten('')
@@ -179,8 +175,7 @@ def test_shorten_shorturl(yourls):
     }
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=400,
-                  match_querystring=True)
+    responses.add(GET, query_url, json=json_response, status=400)
 
     with pytest.raises(YOURLSNoLoopError):
         yourls.shorten(url)
@@ -199,8 +194,7 @@ def test_expand(yourls):
     }
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200,
-                  match_querystring=True)
+    responses.add(GET, query_url, json=json_response, status=200)
 
     assert yourls.expand(keyword) == 'http://google.com'
 
@@ -217,8 +211,7 @@ def test_expand_missing(yourls):
     }
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=404,
-                  match_querystring=True)
+    responses.add(GET, query_url, json=json_response, status=404)
 
     with pytest.raises(YOURLSHTTPError):
         yourls.expand(keyword)
@@ -242,8 +235,7 @@ def test_url_stats(yourls):
         'message': 'success'}
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200,
-                  match_querystring=True)
+    responses.add(GET, query_url, json=json_response, status=200)
 
     actual_short_url = yourls.url_stats(keyword)
     expected_short_url = ShortenedURL(
@@ -270,8 +262,7 @@ def test_url_stats_missing(yourls):
     }
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=404,
-                  match_querystring=True)
+    responses.add(GET, query_url, json=json_response, status=404)
 
     with pytest.raises(YOURLSHTTPError):
         yourls.url_stats(keyword)
@@ -317,8 +308,7 @@ def test_stats(yourls):
     }
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200,
-                  match_querystring=True)
+    responses.add(GET, query_url, json=json_response, status=200)
 
     links, stats = yourls.stats(filter='random', limit=3)
 
@@ -367,8 +357,7 @@ def test_stats_zero(yourls):
     }
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200,
-                  match_querystring=True)
+    responses.add(GET, query_url, json=json_response, status=200)
 
     links, stats = yourls.stats(filter='top', limit=0)
 
@@ -396,8 +385,7 @@ def test_db_stats(yourls):
     }
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200,
-                  match_querystring=True)
+    responses.add(GET, query_url, json=json_response, status=200)
 
     stats = yourls.db_stats()
     assert stats == DBStats(total_links=200, total_clicks=5000)
@@ -442,8 +430,7 @@ def test_unknown_json_errors(yourls):
     }
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=400,
-                  match_querystring=True)
+    responses.add(GET, query_url, json=json_response, status=400)
 
     with pytest.raises(YOURLSHTTPError):
         yourls.shorten('http://google.com')
@@ -456,8 +443,7 @@ def test_unknown_json_errors(yourls):
     }
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=400,
-                  match_querystring=True)
+    responses.add(GET, query_url, json=json_response, status=400)
 
     with pytest.raises(YOURLSHTTPError):
         yourls.shorten('http://bbc.co.uk')
@@ -482,8 +468,7 @@ def test_unknown_json_errors(yourls):
     }
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200,
-                  match_querystring=True)
+    responses.add(GET, query_url, json=json_response, status=200)
 
     with pytest.raises(YOURLSAPIError):
         yourls.shorten('http://gov.uk')
@@ -505,8 +490,7 @@ def test_unknown_json_errors(yourls):
     }
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, json=json_response, status=200,
-                  match_querystring=True)
+    responses.add(GET, query_url, json=json_response, status=200)
 
     with pytest.raises(YOURLSAPIError):
         yourls.shorten('http://youtube.com')
@@ -517,8 +501,7 @@ def test_unknown_errors(yourls):
     params = dict(action='shorturl', url='http://google.com')
 
     query_url = make_url(yourls, params=params)
-    responses.add(GET, query_url, body='', status=400,
-                  match_querystring=True)
+    responses.add(GET, query_url, body='', status=400)
 
     with pytest.raises(requests.HTTPError):
         yourls.shorten('http://google.com')
