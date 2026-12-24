@@ -7,6 +7,7 @@ https://www.sphinx-doc.org/en/master/usage/configuration.html
 
 import re
 from importlib.metadata import distribution
+from pathlib import Path
 
 # -- Project information -----------------------------------------------------
 
@@ -30,12 +31,17 @@ html_title = f"{project} {release}"
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
-    "myst_parser",
     "sphinx.ext.autodoc",
     "sphinx.ext.intersphinx",
     "sphinx.ext.napoleon",
     "sphinx.ext.viewcode",
+    "sphinxcontrib.towncrier.ext",
 ]
+
+# Render pending newsfragments at the top of the change log, so that previews
+# built from pull requests show their entries.
+towncrier_draft_include_empty = False
+towncrier_draft_working_directory = str(Path(__file__).resolve().parent.parent)
 
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.

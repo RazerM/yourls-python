@@ -43,6 +43,7 @@ dev = [
     { include-group = "coverage" },
     { include-group = "nox" },
     { include-group = "test" },
+    { include-group = "towncrier" },
     "ruff==0.17.6",
 ]
 check-sdist = [
@@ -50,8 +51,8 @@ check-sdist = [
 ]
 docs = [
     "furo>=2025.12.19",
-    "myst-parser>=5.0.0",
     "sphinx>=9.1.0",
+    "sphinxcontrib-towncrier>=0.5.0a0",
 ]
 coverage = [
     "coverage[toml]>=7.14.1",
@@ -62,6 +63,9 @@ nox = [
 test = [
     "pytest>=9.0.3",
     "responses>=0.26.0",
+]
+towncrier = [
+    "towncrier>=26.9.0",
 ]
 
 [tool.uv.dependency-groups]
@@ -89,3 +93,29 @@ testpaths = ["tests"]
 
 [tool.ruff.lint]
 extend-select = ["RUF"]
+
+[tool.towncrier]
+directory = "newsfragments"
+filename = "docs/changelog.rst"
+template = "newsfragments/template.rst.jinja"
+issue_format = "`#{issue} <https://github.com/RazerM/yourls-python/issues/{issue}>`_"
+title_format = ""
+underlines = ["-", "~"]
+
+[[tool.towncrier.type]]
+name = "Added"
+
+[[tool.towncrier.type]]
+name = "Changed"
+
+[[tool.towncrier.type]]
+name = "Deprecated"
+
+[[tool.towncrier.type]]
+name = "Removed"
+
+[[tool.towncrier.type]]
+name = "Fixed"
+
+[[tool.towncrier.type]]
+name = "Security"
