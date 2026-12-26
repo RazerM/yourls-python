@@ -8,6 +8,49 @@ Change Log
 
 .. towncrier release notes start
 
+`1.3.0 <https://github.com/RazerM/yourls-python/releases/tag/1.3.0>`_ - 2026-12-26
+----------------------------------------------------------------------------------
+
+Added
+~~~~~
+
+- Support for :ref:`timed signatures <timed-signatures>`, which let you send a signature that expires instead of your normal one. (`#4 <https://github.com/RazerM/yourls-python/issues/4>`_)
+- Support for Python 3.11 to 3.15. (`#10 <https://github.com/RazerM/yourls-python/issues/10>`_)
+
+
+Changed
+~~~~~~~
+
+- An API URL that redirects now raises :class:`~yourls.exceptions.YOURLSHTTPError` instead of following the redirect.
+  If your server redirects ``http://`` to ``https://``, use the ``https://`` URL. (`#17 <https://github.com/RazerM/yourls-python/issues/17>`_)
+
+
+Removed
+~~~~~~~
+
+- Support for Python 3.10 and older, including Python 2.7. (`#10 <https://github.com/RazerM/yourls-python/issues/10>`_)
+- ``yourls.__version__``, ``__author__``, ``__license__`` and ``__description__``.
+  Use :mod:`importlib.metadata` instead. (`#10 <https://github.com/RazerM/yourls-python/issues/10>`_)
+
+
+Fixed
+~~~~~
+
+- A response that isn't JSON now raises :class:`~yourls.exceptions.YOURLSHTTPError` with a message to check the API URL. (`#3 <https://github.com/RazerM/yourls-python/issues/3>`_)
+- Fixed a :class:`KeyError` in :meth:`~yourls.core.YOURLSAPIMixin.stats` when the server has fewer links than the limit. (`#6 <https://github.com/RazerM/yourls-python/issues/6>`_)
+- Fixed a crash in the :doc:`command line interface <cli>` when it can't reach the server.
+  It now shows the connection error. (`#14 <https://github.com/RazerM/yourls-python/issues/14>`_)
+- With YOURLS 1.9 and later, :meth:`~yourls.core.YOURLSAPIMixin.shorten` raises :class:`~yourls.exceptions.YOURLSURLExistsError` and :class:`~yourls.exceptions.YOURLSKeywordExistsError` again, instead of :class:`~yourls.exceptions.YOURLSHTTPError`.
+  The ``yourls shorten`` command shows the existing short URL again. (`#15 <https://github.com/RazerM/yourls-python/issues/15>`_)
+
+
+Security
+~~~~~~~~
+
+- Error messages that include the request URL no longer show your YOURLS signature or password.
+  The client now sends them in the body of a ``POST`` request instead. (`#17 <https://github.com/RazerM/yourls-python/issues/17>`_)
+
+
 1.2.3_
 ------
 
