@@ -1,0 +1,1 @@
+Help for a command, such as ``yourls shorten --help``, no longer needs an API URL.

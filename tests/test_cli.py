@@ -10,7 +10,7 @@ from yourls.__main__ import format_dbstats, format_shorturl
 
 
 def test_cli(run_cli):
-    args = ["shorten"]
+    args = ["shorten", "http://google.com"]
     patch_shorten = patch("yourls.core.YOURLSAPIMixin.shorten", autospec=True)
 
     with patch_shorten as mock_shorten:
@@ -19,7 +19,14 @@ def test_cli(run_cli):
         assert "apiurl missing" in result.stderr
         assert mock_shorten.called == 0
 
-    args = ["--apiurl", "http://example.com", "--username", "u", "shorten"]
+    args = [
+        "--apiurl",
+        "http://example.com",
+        "--username",
+        "u",
+        "shorten",
+        "http://google.com",
+    ]
 
     with patch_shorten as mock_shorten:
         result = run_cli(args)
@@ -27,13 +34,28 @@ def test_cli(run_cli):
         assert "authentication paremeters overspecified" in result.stderr
         assert not mock_shorten.called
 
-    args = ["--apiurl", "http://example.com", "--timed-signature", "shorten"]
+    args = [
+        "--apiurl",
+        "http://example.com",
+        "--timed-signature",
+        "shorten",
+        "http://google.com",
+    ]
 
     with patch_shorten as mock_shorten:
         result = run_cli(args)
         assert result.exit_code == 2
         assert "timed signatures require a signature" in result.stderr
         assert not mock_shorten.called
+
+
+def test_command_help(run_cli):
+    """Help for a command doesn't need an API URL."""
+    args = ["shorten", "--help"]
+
+    result = run_cli(args)
+    assert result.exit_code == 0
+    assert "Usage: cli shorten [OPTIONS] URL" in result.stdout
 
 
 def test_shorten(run_cli):
