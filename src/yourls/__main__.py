@@ -3,6 +3,8 @@ import shutil
 import textwrap
 from configparser import ConfigParser, NoOptionError, NoSectionError
 from contextlib import contextmanager
+from dataclasses import dataclass
+from functools import cached_property
 
 import click
 import requests
@@ -81,6 +83,46 @@ def format_dbstats(dbstats):
     return fstring.format(s=dbstats)
 
 
+@dataclass
+class CliEnv:
+    """State shared by the CLI commands."""
+
+    apiurl: str | None
+    signature: str | None
+    username: str | None
+    password: str | None
+    timed_signature: bool | None
+
+    @cached_property
+    def client(self):
+        """Create the client when a command first uses it, because showing a
+        command's help doesn't need any configuration.
+        """
+        if self.apiurl is None:
+            raise click.UsageError("apiurl missing. See 'yourls --help'")
+
+        if self.timed_signature and self.signature is None:
+            raise click.UsageError(
+                "timed signatures require a signature. See 'yourls --help'"
+            )
+
+        try:
+            return YOURLSClient(
+                apiurl=self.apiurl,
+                signature=self.signature,
+                username=self.username,
+                password=self.password,
+                timed_signature=self.timed_signature,
+            )
+        except TypeError:
+            raise click.UsageError(
+                "authentication paremeters overspecified. See 'yourls --help'"
+            )
+
+
+pass_cli_env = click.make_pass_decorator(CliEnv)
+
+
 @click.group()
 @click.option("--apiurl", default=config_value("apiurl"))
 @click.option("--signature", default=config_value("signature"))
@@ -112,24 +154,13 @@ def cli(ctx, apiurl, signature, username, password, timed_signature):
     apiurl = https://example.com/yourls-api.php
     signature = abcdefghij
     """
-    if apiurl is None:
-        raise click.UsageError("apiurl missing. See 'yourls --help'")
-
-    if timed_signature and signature is None:
-        raise click.UsageError(
-            "timed signatures require a signature. See 'yourls --help'"
-        )
-
-    auth_params = {"signature": signature, "username": username, "password": password}
-
-    try:
-        ctx.obj = YOURLSClient(
-            apiurl=apiurl, timed_signature=timed_signature, **auth_params
-        )
-    except TypeError:
-        raise click.UsageError(
-            "authentication paremeters overspecified. See 'yourls --help'"
-        )
+    ctx.obj = CliEnv(
+        apiurl=apiurl,
+        signature=signature,
+        username=username,
+        password=password,
+        timed_signature=timed_signature,
+    )
 
 
 @cli.command()
@@ -147,11 +178,11 @@ def cli(ctx, apiurl, signature, username, password, timed_signature):
     is_flag=True,
     help="Print short URL instead of full ShortenedURL object",
 )
-@click.pass_obj
-def shorten(yourls, url, keyword, title, only_new, simple):
+@pass_cli_env
+def shorten(cli_env, url, keyword, title, only_new, simple):
     new = True
     try:
-        shorturl = yourls.shorten(url, keyword=keyword, title=title)
+        shorturl = cli_env.client.shorten(url, keyword=keyword, title=title)
     except YOURLSURLExistsError as exc:
         shorturl = exc.url
         new = False
@@ -175,19 +206,19 @@ def shorten(yourls, url, keyword, title, only_new, simple):
 
 @cli.command()
 @click.argument("shorturl")
-@click.pass_obj
-def expand(yourls, shorturl):
+@pass_cli_env
+def expand(cli_env, shorturl):
     with catch_exceptions():
-        longurl = yourls.expand(shorturl)
+        longurl = cli_env.client.expand(shorturl)
     click.echo(longurl)
 
 
 @cli.command("url-stats")
 @click.argument("shorturl")
-@click.pass_obj
-def url_stats(yourls, shorturl):
+@pass_cli_env
+def url_stats(cli_env, shorturl):
     with catch_exceptions():
-        shorturl = yourls.url_stats(shorturl)
+        shorturl = cli_env.client.url_stats(shorturl)
 
     linkstr = format_shorturl(shorturl)
     click.echo(linkstr)
@@ -203,10 +234,10 @@ def url_stats(yourls, shorturl):
     is_flag=True,
     help="Print short URLs instead of full ShortenedURL objects",
 )
-@click.pass_obj
-def stats(yourls, filter, limit, start, simple):
+@pass_cli_env
+def stats(cli_env, filter, limit, start, simple):
     with catch_exceptions():
-        links, stats = yourls.stats(filter=filter, limit=limit, start=start)
+        links, stats = cli_env.client.stats(filter=filter, limit=limit, start=start)
     click.echo(format_dbstats(stats))
     for link in links:
         if simple:
@@ -217,10 +248,10 @@ def stats(yourls, filter, limit, start, simple):
 
 
 @cli.command("db-stats")
-@click.pass_obj
-def db_stats(yourls):
+@pass_cli_env
+def db_stats(cli_env):
     with catch_exceptions():
-        stats = yourls.db_stats()
+        stats = cli_env.client.db_stats()
     click.echo(format_dbstats(stats))
 
 
