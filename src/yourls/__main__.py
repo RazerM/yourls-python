@@ -224,9 +224,5 @@ def db_stats(yourls):
     click.echo(format_dbstats(stats))
 
 
-def main():
-    cli(prog_name="yourls")
-
-
 if __name__ == "__main__":
-    main()
+    cli(prog_name="yourls")
