@@ -86,8 +86,13 @@ def format_dbstats(dbstats):
 @click.option("--signature", default=config_value("signature"))
 @click.option("--username", default=config_value("username"))
 @click.option("--password", default=config_value("password"))
+@click.option(
+    "--timed-signature/--no-timed-signature",
+    default=config_value("timed_signature"),
+    help="Send an expiring signature instead of your normal one.",
+)
 @click.pass_context
-def cli(ctx, apiurl, signature, username, password):
+def cli(ctx, apiurl, signature, username, password, timed_signature):
     """Command line interface for YOURLS.
 
     Configuration parameters can be passed as switches or stored in .yourls or
@@ -110,10 +115,17 @@ def cli(ctx, apiurl, signature, username, password):
     if apiurl is None:
         raise click.UsageError("apiurl missing. See 'yourls --help'")
 
+    if timed_signature and signature is None:
+        raise click.UsageError(
+            "timed signatures require a signature. See 'yourls --help'"
+        )
+
     auth_params = {"signature": signature, "username": username, "password": password}
 
     try:
-        ctx.obj = YOURLSClient(apiurl=apiurl, **auth_params)
+        ctx.obj = YOURLSClient(
+            apiurl=apiurl, timed_signature=timed_signature, **auth_params
+        )
     except TypeError:
         raise click.UsageError(
             "authentication paremeters overspecified. See 'yourls --help'"

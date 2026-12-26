@@ -1,4 +1,5 @@
 import datetime
+from unittest.mock import patch
 
 import pytest
 import requests
@@ -52,6 +53,15 @@ def test_authentication_parameters():
 
     with pytest.raises(TypeError):
         YOURLSClient(apiurl, signature="abcdefghij", password="pass")
+
+    # A timed signature is created from the signature
+    YOURLSClient(apiurl, signature="abcdefghij", timed_signature=True)
+
+    with pytest.raises(TypeError):
+        YOURLSClient(apiurl, timed_signature=True)
+
+    with pytest.raises(TypeError):
+        YOURLSClient(apiurl, username="user", password="pass", timed_signature=True)
 
 
 @responses.activate
@@ -599,3 +609,34 @@ def test_response_not_json(yourls):
         exc_info.value.args[0]
         == f"{yourls.apiurl} didn't return JSON. Check the API URL."
     )
+
+
+@responses.activate
+def test_timed_signature():
+    yourls = YOURLSClient(
+        apiurl="http://example.com/yourls-api.php",
+        signature="6f344c2a8p",
+        timed_signature=True,
+    )
+
+    json_response = {
+        "db-stats": {"total_links": "200", "total_clicks": "5000"},
+        "statusCode": 200,
+        "message": "success",
+    }
+
+    params = {
+        "action": "db-stats",
+        "format": "json",
+        "timestamp": "1446301864",
+        "hash": "sha256",
+        # SHA-256 of the timestamp followed by the signature.
+        "signature": "e8b611b726cbf6a6ae736641f08bec4df739fdaaca34f18f81d5b7043bc4756f",
+    }
+    match = [urlencoded_params_matcher(params)]
+    responses.add(POST, yourls.apiurl, json=json_response, status=200, match=match)
+
+    with patch("time.time", return_value=1446301864.5):
+        stats = yourls.db_stats()
+
+    assert stats == DBStats(total_links=200, total_clicks=5000)

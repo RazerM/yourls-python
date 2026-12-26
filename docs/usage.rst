@@ -142,6 +142,35 @@ In our example, we would see the following output:
 
     [2015-11-01 17:15:57.899368] DEBUG: yourls: Received <Response [200]> with JSON {'message': 'http://www.google.com added to database', 'url': {'keyword': 'abcde', 'title': 'Google', 'date': '2015-11-01 17:15:57', 'url': 'http://www.google.com', 'ip': '203.0.113.0'}, 'status': 'success', 'shorturl': 'https://example.com/abcde', 'title': 'Google', 'statusCode': 200}
 
+.. _timed-signatures:
+
+Timed Signatures
+----------------
+
+Your signature is a secret token for the YOURLS API, which you can find on the
+Tools page of your YOURLS server. The client sends it with every request, and it
+works until the server's ``YOURLS_COOKIEKEY`` setting is changed.
+
+If someone else might see your requests, use a `timed signature`_ instead. The
+client still needs your signature, but doesn't send it. Each request has a new
+signature that expires after 12 hours, unless your server has a different
+``YOURLS_NONCE_LIFE`` setting.
+
+.. code-block:: python
+
+    yourls = YOURLSClient(
+        'https://example.com/yourls-api.php',
+        signature='6f344c2a8p',
+        timed_signature=True,
+    )
+
+On the :doc:`command line <cli>`, use ``--timed-signature``, or add
+``timed_signature = true`` to the configuration file.
+
+This needs YOURLS 1.7.7 or later, and doesn't work with a username and password.
+
+.. _`timed signature`: https://yourls.org/docs/guide/advanced/passwordless-api
+
 API Plugins
 -----------
 

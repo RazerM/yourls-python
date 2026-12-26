@@ -29,7 +29,10 @@ You can invoke ``yourls`` or ``python -m yourls`` on the command line.
      --signature TEXT
      --username TEXT
      --password TEXT
-     --help            Show this message and exit.
+     --timed-signature / --no-timed-signature
+                                     Send an expiring signature instead of your
+                                     normal one.
+     --help                          Show this message and exit.
 
    Commands:
      db-stats

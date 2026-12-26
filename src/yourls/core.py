@@ -1,13 +1,36 @@
+import hashlib
+import time
+
 import requests
 
 from .data import DBStats, _json_to_shortened_url, _validate_yourls_response
 from .exceptions import YOURLSHTTPError
 
 
+def _create_timed_signature(signature):
+    """Return the parameters for a signature that expires."""
+    timestamp = str(int(time.time()))
+    return {
+        "signature": hashlib.sha256(f"{timestamp}{signature}".encode()).hexdigest(),
+        "timestamp": timestamp,
+        # YOURLS before 1.10.5 assumes MD5 if "hash" is omitted; 1.10.5 and
+        # later reject MD5 by default.
+        "hash": "sha256",
+    }
+
+
 class YOURLSClientBase:
     """Base class for YOURLS client that provides initialiser and api request method."""
 
-    def __init__(self, apiurl, username=None, password=None, signature=None):
+    def __init__(
+        self,
+        apiurl,
+        username=None,
+        password=None,
+        signature=None,
+        *,
+        timed_signature=False,
+    ):
         self.apiurl = apiurl
         if username and password and signature is None:
             self._data = {"username": username, "password": password}
@@ -21,11 +44,18 @@ class YOURLSClientBase:
                 "password or signature. Otherwise, leave set to default (None)"
             )
 
+        if timed_signature and signature is None:
+            raise TypeError("timed_signature requires signature")
+
+        self._timed_signature = timed_signature
         self._data["format"] = "json"
 
     def _api_request(self, params):
         params = params.copy()
         params.update(self._data)
+
+        if self._timed_signature:
+            params.update(_create_timed_signature(self._data["signature"]))
 
         # Error messages can include the URL, so it mustn't contain credentials.
         response = requests.post(self.apiurl, data=params, allow_redirects=False)
