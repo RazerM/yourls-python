@@ -586,3 +586,16 @@ def test_redirect(yourls, status):
         exc_info.value.args[0]
         == f"{yourls.apiurl} redirects to {url}. Check the API URL."
     )
+
+
+@responses.activate
+def test_response_not_json(yourls):
+    responses.add(POST, yourls.apiurl, body="<html></html>", status=200)
+
+    with pytest.raises(YOURLSHTTPError) as exc_info:
+        yourls.db_stats()
+
+    assert (
+        exc_info.value.args[0]
+        == f"{yourls.apiurl} didn't return JSON. Check the API URL."
+    )

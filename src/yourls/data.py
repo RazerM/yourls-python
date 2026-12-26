@@ -169,7 +169,13 @@ def _validate_yourls_response(response, data):
     else:
         # We have a valid HTTP response, but we need to check what the API says
         # about the request.
-        jsondata = response.json()
+        try:
+            jsondata = response.json()
+        except ValueError as exc:
+            raise YOURLSHTTPError(
+                f"{response.url} didn't return JSON. Check the API URL.",
+                response=response,
+            ) from exc
 
         logger.debug(
             "Received {response} with JSON {json}", response=response, json=jsondata
