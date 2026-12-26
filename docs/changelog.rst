@@ -8,6 +8,15 @@ Change Log
 
 .. towncrier release notes start
 
+`1.3.1 <https://github.com/RazerM/yourls-python/releases/tag/1.3.1>`_ - 2026-12-26
+----------------------------------------------------------------------------------
+
+Fixed
+~~~~~
+
+- Help for a command, such as ``yourls shorten --help``, no longer needs an API URL. (`#22 <https://github.com/RazerM/yourls-python/issues/22>`_)
+
+
 `1.3.0 <https://github.com/RazerM/yourls-python/releases/tag/1.3.0>`_ - 2026-12-26
 ----------------------------------------------------------------------------------
 
