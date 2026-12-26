@@ -1,9 +1,7 @@
 """Tests against a real YOURLS server. These need docker-compose.yml to be running."""
 
 import os
-import sys
 import uuid
-from unittest.mock import patch
 
 import pytest
 import requests
@@ -16,7 +14,6 @@ from yourls import (
     YOURLSNoURLError,
     YOURLSURLExistsError,
 )
-from yourls.__main__ import main
 
 pytestmark = pytest.mark.skipif(
     "YOURLS_URL" not in os.environ, reason="YOURLS_URL is not set"
@@ -161,10 +158,9 @@ def test_wrong_credentials(yourls_url):
         yourls.db_stats()
 
 
-def test_cli_shorten(set_defaults, capsys, yourls_url):
+def test_cli_shorten(run_cli, yourls_url):
     keyword = uuid.uuid4().hex
-    argv = [
-        "",
+    args = [
         "--apiurl",
         f"{yourls_url}/yourls-api.php",
         "--username",
@@ -180,15 +176,10 @@ def test_cli_shorten(set_defaults, capsys, yourls_url):
         "--simple",
     ]
 
-    patch_argv = patch.object(sys, "argv", argv)
+    result = run_cli(args)
+    assert result.exit_code == 0
+    assert result.stdout == f"New: {yourls_url}/{keyword}\n"
 
-    with patch_argv:
-        with pytest.raises(SystemExit):
-            main()
-        out, _ = capsys.readouterr()
-        assert out == f"New: {yourls_url}/{keyword}\n"
-
-        with pytest.raises(SystemExit):
-            main()
-        out, _ = capsys.readouterr()
-        assert out == f"Exists: {yourls_url}/{keyword}\n"
+    result = run_cli(args)
+    assert result.exit_code == 0
+    assert result.stdout == f"Exists: {yourls_url}/{keyword}\n"

@@ -1,52 +1,43 @@
 import datetime
-import sys
 from unittest.mock import patch
 
-import pytest
 import requests
 from urllib3 import HTTPConnectionPool
 from urllib3.exceptions import MaxRetryError
 
 from yourls import DBStats, ShortenedURL, YOURLSAPIError, YOURLSURLExistsError
-from yourls.__main__ import format_dbstats, format_shorturl, main
+from yourls.__main__ import format_dbstats, format_shorturl
 
 
-def test_cli(set_defaults, capsys):
-    argv = ["", "shorten"]
-    patch_argv = patch.object(sys, "argv", argv)
+def test_cli(run_cli):
+    args = ["shorten"]
     patch_shorten = patch("yourls.core.YOURLSAPIMixin.shorten", autospec=True)
 
-    with patch_argv, patch_shorten as mock_shorten:
-        with pytest.raises(SystemExit):
-            main()
-        _, err = capsys.readouterr()
-        assert "apiurl missing" in err
+    with patch_shorten as mock_shorten:
+        result = run_cli(args)
+        assert result.exit_code == 2
+        assert "apiurl missing" in result.stderr
         assert mock_shorten.called == 0
 
-    argv = ["", "--apiurl", "http://example.com", "--username", "u", "shorten"]
-    patch_argv = patch.object(sys, "argv", argv)
+    args = ["--apiurl", "http://example.com", "--username", "u", "shorten"]
 
-    with patch_argv, patch_shorten as mock_shorten:
-        with pytest.raises(SystemExit):
-            main()
-        _, err = capsys.readouterr()
-        assert "authentication paremeters overspecified" in err
+    with patch_shorten as mock_shorten:
+        result = run_cli(args)
+        assert result.exit_code == 2
+        assert "authentication paremeters overspecified" in result.stderr
         assert not mock_shorten.called
 
-    argv = ["", "--apiurl", "http://example.com", "--timed-signature", "shorten"]
-    patch_argv = patch.object(sys, "argv", argv)
+    args = ["--apiurl", "http://example.com", "--timed-signature", "shorten"]
 
-    with patch_argv, patch_shorten as mock_shorten:
-        with pytest.raises(SystemExit):
-            main()
-        _, err = capsys.readouterr()
-        assert "timed signatures require a signature" in err
+    with patch_shorten as mock_shorten:
+        result = run_cli(args)
+        assert result.exit_code == 2
+        assert "timed signatures require a signature" in result.stderr
         assert not mock_shorten.called
 
 
-def test_shorten(set_defaults, capsys):
-    argv = [
-        "",
+def test_shorten(run_cli):
+    args = [
         "--apiurl",
         "http://example.com/yourls-api.php",
         "shorten",
@@ -63,34 +54,29 @@ def test_shorten(set_defaults, capsys):
         keyword="abcde",
     )
 
-    patch_argv = patch.object(sys, "argv", argv)
     patch_shorten = patch(
         "yourls.core.YOURLSAPIMixin.shorten", autospec=True, return_value=shorturl
     )
 
-    with patch_argv, patch_shorten as mock_shorten:
-        with pytest.raises(SystemExit):
-            main()
-        out, _ = capsys.readouterr()
+    with patch_shorten as mock_shorten:
+        result = run_cli(args)
+        assert result.exit_code == 0
         expected = f"New: {format_shorturl(shorturl)}\n"
-        assert expected == out
+        assert result.stdout == expected
         assert mock_shorten.call_count == 1
 
-    argv = [
-        "",
+    args = [
         "--apiurl",
         "http://example.com/yourls-api.php",
         "shorten",
         "http://google.com",
         "--only-new",
     ]
-    patch_argv = patch.object(sys, "argv", argv)
-    with patch_argv, patch_shorten as mock_shorten:
-        with pytest.raises(SystemExit):
-            main()
-        out, _ = capsys.readouterr()
+    with patch_shorten as mock_shorten:
+        result = run_cli(args)
+        assert result.exit_code == 0
         expected = format_shorturl(shorturl) + "\n"
-        assert expected == out
+        assert result.stdout == expected
         assert mock_shorten.call_count == 1
 
     exists_error = YOURLSURLExistsError(
@@ -101,27 +87,23 @@ def test_shorten(set_defaults, capsys):
         "yourls.core.YOURLSAPIMixin.shorten", autospec=True, side_effect=[exists_error]
     )
 
-    with patch_argv, patch_shorten as mock_shorten:
-        with pytest.raises(SystemExit):
-            main()
-        _, err = capsys.readouterr()
-        assert err == "Error: http://google.com already exists in database\n"
+    with patch_shorten as mock_shorten:
+        result = run_cli(args)
+        assert result.exit_code == 1
+        assert result.stderr == "Error: http://google.com already exists in database\n"
 
-    argv = [
-        "",
+    args = [
         "--apiurl",
         "http://example.com/yourls-api.php",
         "shorten",
         "http://google.com",
         "--simple",
     ]
-    patch_argv = patch.object(sys, "argv", argv)
 
-    with patch_argv, patch_shorten as mock_shorten:
-        with pytest.raises(SystemExit):
-            main()
-        out, _ = capsys.readouterr()
-        assert out == "Exists: http://example.com/abcde\n"
+    with patch_shorten as mock_shorten:
+        result = run_cli(args)
+        assert result.exit_code == 0
+        assert result.stdout == "Exists: http://example.com/abcde\n"
 
     error = YOURLSAPIError("Unknown error")
 
@@ -129,16 +111,14 @@ def test_shorten(set_defaults, capsys):
         "yourls.core.YOURLSAPIMixin.shorten", autospec=True, side_effect=[error]
     )
 
-    with patch_argv, patch_shorten as mock_shorten:
-        with pytest.raises(SystemExit):
-            main()
-        _, err = capsys.readouterr()
-        assert err == "Error: Unknown error\n"
+    with patch_shorten as mock_shorten:
+        result = run_cli(args)
+        assert result.exit_code == 1
+        assert result.stderr == "Error: Unknown error\n"
 
 
-def test_shorten_switches(set_defaults):
-    argv = [
-        "",
+def test_shorten_switches(run_cli):
+    args = [
         "--apiurl",
         "http://example.com/yourls-api.php",
         "shorten",
@@ -148,8 +128,6 @@ def test_shorten_switches(set_defaults):
         "--title",
         "title",
     ]
-
-    patch_argv = patch.object(sys, "argv", argv)
 
     shorturl = ShortenedURL(
         shorturl="http://example.com/abcde",
@@ -165,15 +143,14 @@ def test_shorten_switches(set_defaults):
         "yourls.core.YOURLSAPIMixin.shorten", autospec=True, return_value=shorturl
     )
 
-    with patch_argv, patch_shorten as mock_shorten:
-        with pytest.raises(SystemExit):
-            main()
+    with patch_shorten as mock_shorten:
+        result = run_cli(args)
+        assert result.exit_code == 0
 
         assert mock_shorten.call_args[0][1] == "http://google.com"
         assert mock_shorten.call_args[1] == {"keyword": "keyword", "title": "title"}
 
-    argv = [
-        "",
+    args = [
         "--apiurl",
         "http://example.com/yourls-api.php",
         "shorten",
@@ -184,38 +161,33 @@ def test_shorten_switches(set_defaults):
         "title",
     ]
 
-    patch_argv = patch.object(sys, "argv", argv)
-
-    with patch_argv, patch_shorten as mock_shorten:
-        with pytest.raises(SystemExit):
-            main()
+    with patch_shorten as mock_shorten:
+        result = run_cli(args)
+        assert result.exit_code == 0
 
         assert mock_shorten.call_args[0][1] == "http://google.com"
         assert mock_shorten.call_args[1] == {"keyword": "keyword", "title": "title"}
 
 
-def test_expand(set_defaults, capsys):
-    argv = [
-        "",
+def test_expand(run_cli):
+    args = [
         "--apiurl",
         "http://example.com/yourls-api.php",
         "expand",
         "http://example.com/abcde",
     ]
 
-    patch_argv = patch.object(sys, "argv", argv)
     patch_expand = patch(
         "yourls.core.YOURLSAPIMixin.expand",
         autospec=True,
         return_value="http://google.com",
     )
 
-    with patch_argv, patch_expand as mock_expand:
-        with pytest.raises(SystemExit):
-            main()
-        out, _ = capsys.readouterr()
+    with patch_expand as mock_expand:
+        result = run_cli(args)
+        assert result.exit_code == 0
         expected = "http://google.com\n"
-        assert expected == out
+        assert result.stdout == expected
         assert mock_expand.call_count == 1
 
     error = YOURLSAPIError("Unknown error")
@@ -224,16 +196,14 @@ def test_expand(set_defaults, capsys):
         "yourls.core.YOURLSAPIMixin.expand", autospec=True, side_effect=[error]
     )
 
-    with patch_argv, patch_expand as mock_expand:
-        with pytest.raises(SystemExit):
-            main()
-        _, err = capsys.readouterr()
-        assert err == "Error: Unknown error\n"
+    with patch_expand as mock_expand:
+        result = run_cli(args)
+        assert result.exit_code == 1
+        assert result.stderr == "Error: Unknown error\n"
 
 
-def test_url_stats(set_defaults, capsys):
-    argv = [
-        "",
+def test_url_stats(run_cli):
+    args = [
         "--apiurl",
         "http://example.com/yourls-api.php",
         "url-stats",
@@ -250,22 +220,20 @@ def test_url_stats(set_defaults, capsys):
         keyword="abcde",
     )
 
-    patch_argv = patch.object(sys, "argv", argv)
     patch_url_stats = patch(
         "yourls.core.YOURLSAPIMixin.url_stats", autospec=True, return_value=shorturl
     )
 
-    with patch_argv, patch_url_stats as mock_url_stats:
-        with pytest.raises(SystemExit):
-            main()
-        out, _ = capsys.readouterr()
+    with patch_url_stats as mock_url_stats:
+        result = run_cli(args)
+        assert result.exit_code == 0
         expected = format_shorturl(shorturl) + "\n"
-        assert expected == out
+        assert result.stdout == expected
         assert mock_url_stats.call_count == 1
 
 
-def test_stats(set_defaults, capsys):
-    argv = ["", "--apiurl", "http://example.com/yourls-api.php", "stats", "top", "3"]
+def test_stats(run_cli):
+    args = ["--apiurl", "http://example.com/yourls-api.php", "stats", "top", "3"]
 
     links = [
         ShortenedURL(
@@ -299,24 +267,21 @@ def test_stats(set_defaults, capsys):
 
     stats = DBStats(total_links=200, total_clicks=5000)
 
-    patch_argv = patch.object(sys, "argv", argv)
     patch_stats = patch(
         "yourls.core.YOURLSAPIMixin.stats", autospec=True, return_value=(links, stats)
     )
 
-    with patch_argv, patch_stats as mock_stats:
-        with pytest.raises(SystemExit):
-            main()
-        out, _ = capsys.readouterr()
+    with patch_stats as mock_stats:
+        result = run_cli(args)
+        assert result.exit_code == 0
         expected = format_dbstats(stats) + "\n"
         for link in links:
             expected += format_shorturl(link) + "\n"
 
-        assert expected == out
+        assert result.stdout == expected
         assert mock_stats.call_count == 1
 
-    argv = [
-        "",
+    args = [
         "--apiurl",
         "http://example.com/yourls-api.php",
         "stats",
@@ -324,25 +289,22 @@ def test_stats(set_defaults, capsys):
         "3",
         "--simple",
     ]
-    patch_argv = patch.object(sys, "argv", argv)
 
-    with patch_argv, patch_stats as mock_stats:
-        with pytest.raises(SystemExit):
-            main()
-        out, _ = capsys.readouterr()
+    with patch_stats as mock_stats:
+        result = run_cli(args)
+        assert result.exit_code == 0
         expected = format_dbstats(stats) + "\n"
         expected += (
             "http://example.com/abcde\n"
             "http://example.com/abc45\n"
             "http://example.com/123de\n"
         )
-        assert expected == out
+        assert result.stdout == expected
         assert mock_stats.call_count == 1
 
 
-def test_stats_switches(set_defaults):
-    argv = [
-        "",
+def test_stats_switches(run_cli):
+    args = [
         "--apiurl",
         "http://example.com/yourls-api.php",
         "stats",
@@ -352,16 +314,15 @@ def test_stats_switches(set_defaults):
         "23",
     ]
 
-    patch_argv = patch.object(sys, "argv", argv)
     patch_stats = patch(
         "yourls.core.YOURLSAPIMixin.stats",
         autospec=True,
         return_value=([], DBStats(0, 0)),
     )
 
-    with patch_argv, patch_stats as mock_stats:
-        with pytest.raises(SystemExit):
-            main()
+    with patch_stats as mock_stats:
+        result = run_cli(args)
+        assert result.exit_code == 0
 
         assert mock_stats.call_args[1] == {
             "filter": "bottom",
@@ -369,8 +330,7 @@ def test_stats_switches(set_defaults):
             "start": 23,
         }
 
-    argv = [
-        "",
+    args = [
         "--apiurl",
         "http://example.com/yourls-api.php",
         "stats",
@@ -380,11 +340,9 @@ def test_stats_switches(set_defaults):
         "23",
     ]
 
-    patch_argv = patch.object(sys, "argv", argv)
-
-    with patch_argv, patch_stats as mock_stats:
-        with pytest.raises(SystemExit):
-            main()
+    with patch_stats as mock_stats:
+        result = run_cli(args)
+        assert result.exit_code == 0
 
         assert mock_stats.call_args[1] == {
             "filter": "bottom",
@@ -393,50 +351,45 @@ def test_stats_switches(set_defaults):
         }
 
 
-def test_db_stats(set_defaults, capsys):
-    argv = ["", "--apiurl", "http://example.com/yourls-api.php", "db-stats"]
+def test_db_stats(run_cli):
+    args = ["--apiurl", "http://example.com/yourls-api.php", "db-stats"]
 
     db_stats = DBStats(total_links=200, total_clicks=5000)
 
-    patch_argv = patch.object(sys, "argv", argv)
     patch_db_stats = patch(
         "yourls.core.YOURLSAPIMixin.db_stats", autospec=True, return_value=db_stats
     )
 
-    with patch_argv, patch_db_stats as mock_db_stats:
-        with pytest.raises(SystemExit):
-            main()
-        out, _ = capsys.readouterr()
+    with patch_db_stats as mock_db_stats:
+        result = run_cli(args)
+        assert result.exit_code == 0
         expected = format_dbstats(db_stats) + "\n"
-        assert expected == out
+        assert result.stdout == expected
         assert mock_db_stats.call_count == 1
 
 
-def test_connection_error(set_defaults, capsys):
+def test_connection_error(run_cli):
     """If Requests can't connect, the first argument of its exception is a
     urllib3 exception instead of a string.
     """
-    argv = ["", "--apiurl", "http://example.com/yourls-api.php", "db-stats"]
+    args = ["--apiurl", "http://example.com/yourls-api.php", "db-stats"]
 
     error = requests.ConnectionError(
         MaxRetryError(HTTPConnectionPool("example.com"), "/yourls-api.php")
     )
 
-    patch_argv = patch.object(sys, "argv", argv)
     patch_db_stats = patch(
         "yourls.core.YOURLSAPIMixin.db_stats", autospec=True, side_effect=[error]
     )
 
-    with patch_argv, patch_db_stats:
-        with pytest.raises(SystemExit):
-            main()
-        _, err = capsys.readouterr()
-        assert err == f"Error: {error}\n"
+    with patch_db_stats:
+        result = run_cli(args)
+        assert result.exit_code == 1
+        assert result.stderr == f"Error: {error}\n"
 
 
-def test_timed_signature(set_defaults):
-    argv = [
-        "",
+def test_timed_signature(run_cli):
+    args = [
         "--apiurl",
         "http://example.com/yourls-api.php",
         "--signature",
@@ -445,12 +398,11 @@ def test_timed_signature(set_defaults):
         "db-stats",
     ]
 
-    patch_argv = patch.object(sys, "argv", argv)
     patch_client = patch("yourls.__main__.YOURLSClient", autospec=True)
 
-    with patch_argv, patch_client as mock_client:
-        with pytest.raises(SystemExit):
-            main()
+    with patch_client as mock_client:
+        result = run_cli(args)
+        assert result.exit_code == 0
         mock_client.assert_called_once_with(
             apiurl="http://example.com/yourls-api.php",
             signature="abcdefghij",
