@@ -1,0 +1,1 @@
+A response that isn't JSON now raises :class:`~yourls.exceptions.YOURLSHTTPError` with a message to check the API URL.
