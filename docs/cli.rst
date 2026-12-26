@@ -21,7 +21,7 @@ You can invoke ``yourls`` or ``python -m yourls`` on the command line.
      Configuration file format:
 
      [yourls]
-     apiurl = http://example.com/yourls-api.php
+     apiurl = https://example.com/yourls-api.php
      signature = abcdefghij
 
    Options:

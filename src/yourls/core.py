@@ -1,6 +1,7 @@
 import requests
 
 from .data import DBStats, _json_to_shortened_url, _validate_yourls_response
+from .exceptions import YOURLSHTTPError
 
 
 class YOURLSClientBase:
@@ -26,7 +27,19 @@ class YOURLSClientBase:
         params = params.copy()
         params.update(self._data)
 
-        response = requests.get(self.apiurl, params=params)
+        # Error messages can include the URL, so it mustn't contain credentials.
+        response = requests.post(self.apiurl, data=params, allow_redirects=False)
+
+        # Following a 301 or 302 would change the request to GET and drop the
+        # parameters. Following a 307 or 308 could send the credentials to
+        # another server.
+        if response.is_redirect:
+            location = response.headers["Location"]
+            raise YOURLSHTTPError(
+                f"{self.apiurl} redirects to {location}. Check the API URL.",
+                response=response,
+            )
+
         jsondata = _validate_yourls_response(response, params)
         return jsondata
 
