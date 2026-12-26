@@ -92,7 +92,10 @@ addopts = ["-r", "s"]
 testpaths = ["tests"]
 
 [tool.ruff.lint]
-extend-select = ["RUF"]
+extend-select = [
+    "RUF", # ruff
+    "TC006", # flake8-type-checking
+]
 ignore = [
     "PT031", # makes tests harder to read by moving code out of pytest.warns blocks
 ]
