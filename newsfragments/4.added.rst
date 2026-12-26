@@ -1,0 +1,1 @@
+Support for :ref:`timed signatures <timed-signatures>`, which let you send a signature that expires instead of your normal one.

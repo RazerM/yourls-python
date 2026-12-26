@@ -33,6 +33,16 @@ def test_cli(set_defaults, capsys):
         assert "authentication paremeters overspecified" in err
         assert not mock_shorten.called
 
+    argv = ["", "--apiurl", "http://example.com", "--timed-signature", "shorten"]
+    patch_argv = patch.object(sys, "argv", argv)
+
+    with patch_argv, patch_shorten as mock_shorten:
+        with pytest.raises(SystemExit):
+            main()
+        _, err = capsys.readouterr()
+        assert "timed signatures require a signature" in err
+        assert not mock_shorten.called
+
 
 def test_shorten(set_defaults, capsys):
     argv = [
@@ -422,3 +432,29 @@ def test_connection_error(set_defaults, capsys):
             main()
         _, err = capsys.readouterr()
         assert err == f"Error: {error}\n"
+
+
+def test_timed_signature(set_defaults):
+    argv = [
+        "",
+        "--apiurl",
+        "http://example.com/yourls-api.php",
+        "--signature",
+        "abcdefghij",
+        "--timed-signature",
+        "db-stats",
+    ]
+
+    patch_argv = patch.object(sys, "argv", argv)
+    patch_client = patch("yourls.__main__.YOURLSClient", autospec=True)
+
+    with patch_argv, patch_client as mock_client:
+        with pytest.raises(SystemExit):
+            main()
+        mock_client.assert_called_once_with(
+            apiurl="http://example.com/yourls-api.php",
+            signature="abcdefghij",
+            username=None,
+            password=None,
+            timed_signature=True,
+        )

@@ -42,6 +42,10 @@ def yourls_url():
             {"signature": "42b8f3ea80b7e17697e5f6b156490782"},
             id="signature",
         ),
+        pytest.param(
+            {"signature": "42b8f3ea80b7e17697e5f6b156490782", "timed_signature": True},
+            id="timed-signature",
+        ),
         pytest.param({"username": "user", "password": "hunter2"}, id="password"),
     ]
 )
