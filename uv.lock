@@ -1179,7 +1179,7 @@ docs = ">=3.13"
 
 [package.metadata]
 requires-dist = [
-    { name = "click", specifier = ">=8.1.0" },
+    { name = "click", specifier = ">=8.3.0" },
     { name = "logbook", specifier = ">=1.10.1" },
     { name = "represent", specifier = ">=2.0" },
     { name = "requests", specifier = ">=2.30.0" },
