@@ -89,6 +89,7 @@ exclude_also = [
 
 [tool.pytest]
 addopts = ["-r", "s"]
+strict = true
 testpaths = ["tests"]
 
 [tool.ruff.lint]
