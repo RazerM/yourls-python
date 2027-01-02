@@ -60,6 +60,9 @@ coverage = [
 nox = [
     "nox>=2026.4.10",
 ]
+release = [
+    "packaging>=26.4",
+]
 test = [
     "pytest>=9.0.3",
     "responses>=0.26.0",
